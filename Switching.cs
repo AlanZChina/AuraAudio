@@ -16,13 +16,13 @@ public partial class Aura
     {
         Hz.Children.Clear();
         if (pending != 4) return;
-        Hz.Children.Add(new TextBlock { Text = "采样率", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 13, 4) });
+        Hz.Children.Add(new TextBlock { Text = T("采样率"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 13, 4) });
         foreach (var (bit, text) in new[] { (32, "44.1"), (16, "48"), (8, "88.2"), (4, "96") })
         {
             if ((allowed & bit) == 0) continue;
             var b = Tile(text + " kHz", false); b.Tag = bit; b.Padding = new Thickness(11, 6, 11, 6);
             b.IsEnabled = Compatible() && oldHz > 0;
-            b.Click += (_, _) => { hz = bit; Highlight(); Note.Text = "保存后重新连接，确认实际采样率。"; };
+            b.Click += (_, _) => { hz = bit; Highlight(); Note.Text = T("保存后重新连接，确认实际采样率。"); };
             Hz.Children.Add(b);
         }
     }
@@ -46,36 +46,36 @@ public partial class Aura
         if (busy || id == "") return;
         if (Save.IsEnabled && !SavePreference()) return;
         var key = id;
-        Progress("正在检查音频设备", TitleText.Text);
-        string result = "未能连接，请在左侧打开蓝牙设置。";
+        Progress(T("正在检查音频设备"), TitleText.Text);
+        string result = T("未能连接，请在左侧打开蓝牙设置。");
         try
         {
             var endpoint = await Task.Run(() => AudioLink.Find(key));
-            if (endpoint.filter == null) { result = "没有可用音频端点，请用系统蓝牙设置连接。"; return; }
+            if (endpoint.filter == null) { result = T("没有可用音频端点，请用系统蓝牙设置连接。"); return; }
             if (endpoint.active)
             {
-                Progress("正在切换，请稍等", "暂时断开 " + TitleText.Text);
+                Progress(T("正在切换，请稍等"), T("暂时断开 ") + TitleText.Text);
                 await Task.Run(() => AudioLink.Send(endpoint.filter, false));
                 for (int i = 0; i < 12; i++)
                 {
                     await Task.Delay(350);
-                    if (!(await Task.Run(() => AudioLink.Find(key))).active) break; if (i == 11) { result = "未确认断开，请在系统蓝牙设置中重连。"; return; }
+                    if (!(await Task.Run(() => AudioLink.Find(key))).active) break; if (i == 11) { result = T("未确认断开，请在系统蓝牙设置中重连。"); return; }
                 }
                 await Task.Delay(650);
             }
-            Progress(endpoint.active ? "正在重新连接" : "正在连接", TitleText.Text + "  ·  请保持设备开启");
+            Progress(endpoint.active ? T("正在重新连接") : T("正在连接"), TitleText.Text + T("  ·  请保持设备开启"));
             await Task.Run(() => AudioLink.Send(endpoint.filter, true));
             for (int i = 0; i < 24; i++)
             {
                 await Task.Delay(500);
                 if ((await Task.Run(() => AudioLink.Find(key))).active)
                 {
-                    result = "音频端点已连接，播放音乐确认实际编码。"; return;
+                    result = T("音频端点已连接，播放音乐确认实际编码。"); return;
                 }
             }
-            result = "连接超时，请确认设备已开机或用系统设置连接。";
+            result = T("连接超时，请确认设备已开机或用系统设置连接。");
         }
-        catch (Exception) { result = "系统未完成连接，请打开左侧蓝牙设置。"; }
+        catch (Exception) { result = T("系统未完成连接，请打开左侧蓝牙设置。"); }
         finally { Finish(); Refresh(null, null); Note.Text = result; }
     }
 }

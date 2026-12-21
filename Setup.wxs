@@ -1,15 +1,16 @@
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
-<Package Name="Aura Audio" Version="0.2.0" Manufacturer="Aura Audio" UpgradeCode="41532A66-115B-4638-9D14-A70D8EADB2EF" Scope="perUser" InstallerVersion="500">
- <MajorUpgrade DowngradeErrorMessage="A newer Aura Audio is already installed."/>
+<Package Name="EC Sound" Version="0.3.0" Manufacturer="ECT" UpgradeCode="41532A66-115B-4638-9D14-A70D8EADB2EF" Scope="perUser" InstallerVersion="500">
+ <MajorUpgrade DowngradeErrorMessage="A newer EC Sound is already installed."/>
  <MediaTemplate EmbedCab="yes" CompressionLevel="none"/>
  <Icon Id="Aura.ico" SourceFile="Aura.ico"/>
  <Property Id="ARPPRODUCTICON" Value="Aura.ico"/>
  <StandardDirectory Id="LocalAppDataFolder">
-  <Directory Id="AppDir" Name="AuraAudio">
-   <Component Id="App" Guid="EFB199A0-1E7C-492F-87AD-09E38E7487E1">
-    <File Id="Exe" Source="bin\Release\net10.0-windows\win-x64\publish\AuraAudio.exe"/>
+  <Directory Id="AppDir" Name="ECSound">
+   <Component Id="App" Guid="293ABC35-8F70-46F6-9E6B-2A29830F1F91">
+    <File Id="Exe" Name="ECSound.exe" Source="bin\Release\net10.0-windows\win-x64\publish\ECSound.exe"/>
     <File Source="LICENSE"/><File Source="ThirdParty.txt"/>
-    <Shortcut Id="Menu" Directory="ProgramMenuFolder" Name="Aura Audio" Target="[#Exe]" WorkingDirectory="AppDir" Icon="Aura.ico"/>
+    <Shortcut Id="Menu" Directory="ProgramMenuFolder" Name="EC Sound" Target="[#Exe]" WorkingDirectory="AppDir" Icon="Aura.ico"/>
+    <Shortcut Id="DesktopEntry" Directory="DesktopFolder" Name="EC Sound" Target="[#Exe]" WorkingDirectory="AppDir" Icon="Aura.ico"/>
     <RemoveFolder Id="Folder" On="uninstall"/>
     <RegistryValue Root="HKCU" Key="Software\AuraAudio" Name="Version" Type="string" Value="[ProductVersion]" KeyPath="yes"/>
     <RegistryValue Root="HKCU" Key="Software\Microsoft\Windows\CurrentVersion\Run" Name="AuraAudio" Type="string" Value="&quot;[#Exe]&quot; --tray"/>
@@ -17,6 +18,9 @@
   </Directory>
  </StandardDirectory>
  <StandardDirectory Id="ProgramMenuFolder"/>
+ <StandardDirectory Id="DesktopFolder"/>
+ <CustomAction Id="ShowApp" FileRef="Exe" ExeCommand="--installed" Execute="immediate" Return="asyncNoWait" />
+ <InstallExecuteSequence><Custom Action="ShowApp" After="InstallFinalize" Condition="NOT Installed AND NOT REMOVE AND UILevel &gt;= 4"/></InstallExecuteSequence>
  <Feature Id="Main"><ComponentRef Id="App"/></Feature>
 </Package>
 </Wix>

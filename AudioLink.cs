@@ -6,7 +6,7 @@ using BluetoothAudioSwitch.Interop;
 internal static class AudioLink
 {
     static IMMDeviceEnumerator Audio() => (IMMDeviceEnumerator)Activator.CreateInstance(Type.GetTypeFromCLSID(ComIds.MMDeviceEnumeratorClsid, true));
-    internal static (string filter, bool active) Find(string key)
+    internal static (string filter, bool active) Find(string key, Action<IPeakMeter> bind = null)
     {
         if (key.Length != 16) return default;
         var audio = Audio();
@@ -24,6 +24,12 @@ internal static class AudioLink
                 if (filter == null || !filter.Contains("bthenum#{0000110b", StringComparison.OrdinalIgnoreCase) ||
                     !filter.Contains("&" + key[4..] + "_", StringComparison.OrdinalIgnoreCase)) continue;
                 endpoint.GetState(out var state);
+                if (bind != null && state == DeviceState.Active)
+                {
+                    var iidMeter = typeof(IPeakMeter).GUID;
+                    endpoint.Activate(ref iidMeter, ComIds.ClsCtxAll, IntPtr.Zero, out var monitor);
+                    bind((IPeakMeter)monitor);
+                }
                 return (filter, state == DeviceState.Active);
             }
             catch (COMException) { }

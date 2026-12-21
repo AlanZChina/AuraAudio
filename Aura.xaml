@@ -1,4 +1,4 @@
-<Window x:Class="Aura" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Aura Audio" Width="970" Height="694" ResizeMode="CanMinimize" Background="#F5F7F6" WindowStartupLocation="CenterScreen" FontFamily="Segoe UI Variable Text, Microsoft YaHei UI" FontSize="14" Foreground="#192238" UseLayoutRounding="True">
+<Window x:Class="Aura" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="EC Sound" Width="1050" Height="718" ResizeMode="CanMinimize" WindowStyle="None" AllowsTransparency="True" Background="Transparent" TextOptions.TextFormattingMode="Display" WindowStartupLocation="CenterScreen" FontFamily="Segoe UI Variable Text, Segoe UI, Microsoft YaHei UI" FontSize="14" Foreground="#172625" UseLayoutRounding="True">
 <Window.Resources>
 <Style TargetType="Button">
  <Setter Property="Background" Value="#E5F5EB"/><Setter Property="Foreground" Value="#157348"/><Setter Property="Padding" Value="16,10"/><Setter Property="Cursor" Value="Hand"/>
@@ -7,7 +7,7 @@
  <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bg" Property="Opacity" Value=".76"/></Trigger><Trigger Property="IsPressed" Value="True"><Setter TargetName="bg" Property="Opacity" Value=".56"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter TargetName="bg" Property="Opacity" Value=".48"/></Trigger></ControlTemplate.Triggers>
  </ControlTemplate></Setter.Value></Setter>
 </Style>
-<Style TargetType="TextBlock" x:Key="small"><Setter Property="FontSize" Value="13"/><Setter Property="Foreground" Value="#596882"/></Style>
+<Style TargetType="TextBlock" x:Key="small"><Setter Property="FontSize" Value="13"/><Setter Property="Foreground" Value="#5A6D70"/></Style>
 <Style TargetType="Border" x:Key="card"><Setter Property="CornerRadius" Value="19"/><Setter Property="Background" Value="White"/><Setter Property="Padding" Value="22,18"/></Style>
 <Style TargetType="CheckBox">
 <Setter Property="Cursor" Value="Hand"/>
@@ -26,51 +26,54 @@
 </ControlTemplate></Setter.Value></Setter>
 </Style>
 </Window.Resources>
-<Grid Background="#F5F7F6">
-<Grid.ColumnDefinitions><ColumnDefinition Width="272"/><ColumnDefinition/></Grid.ColumnDefinitions>
-<Border Name="Side" Background="#E9EDEC" Padding="17,26">
+<Viewbox Stretch="Uniform"><Grid Name="Shell" Width="1050" Height="718" Background="#F5F7F7">
+<Grid.Clip><RectangleGeometry Rect="0,0,1050,718" RadiusX="24" RadiusY="24"/></Grid.Clip>
+<Grid.ColumnDefinitions><ColumnDefinition Width="282"/><ColumnDefinition/></Grid.ColumnDefinitions>
+<Border Name="Side" Background="#E8EEEC" Padding="17,27">
 <DockPanel>
 <StackPanel DockPanel.Dock="Top">
-<StackPanel Orientation="Horizontal" Margin="9,0,0,32"><Image Source="Aura.ico" Width="36" Height="36"/><TextBlock Text="Aura Audio" Margin="11,0" FontSize="23" FontWeight="SemiBold"/></StackPanel>
-<TextBlock Text="音频设备" Style="{StaticResource small}" Margin="12,0,0,12"/><CheckBox Name="Only" Margin="12,0,12,17" Content="仅显示已连接" Click="Refresh"/>
+<StackPanel Orientation="Horizontal" Margin="9,0,0,6" MouseLeftButtonDown="Drag" Background="Transparent"><Image Source="Aura.ico" Width="36" Height="36"/><TextBlock Text="EC Sound" Margin="11,0" FontSize="23" FontWeight="SemiBold"/></StackPanel>
+<TextBlock Text="ECT   ·   Windows   /   0.3" FontWeight="SemiBold" FontSize="11" Foreground="#587267" Margin="12,3,0,28"/><TextBlock Text="{DynamicResource 音频设备}" Style="{StaticResource small}" Margin="12,0,0,12"/><CheckBox Name="Only" Margin="12,0,12,17" Content="{DynamicResource 仅显示已连接}" Click="Refresh"/>
 </StackPanel>
 <StackPanel DockPanel.Dock="Bottom">
-<Button Content="连接或配对设备   ↗" Click="Bluetooth" Background="Transparent" HorizontalContentAlignment="Left"/>
-<Button Content="系统声音设置   ↗" Click="Sound" Background="Transparent" HorizontalContentAlignment="Left"/>
+<Button Content="{DynamicResource 连接或配对设备   ↗}" Click="Bluetooth" Background="Transparent" HorizontalContentAlignment="Left"/>
+<Button Content="{DynamicResource 系统声音设置   ↗}" Click="Sound" Background="Transparent" HorizontalContentAlignment="Left"/>
 <Separator Margin="10,10,10,18" Opacity=".4"/>
-<CheckBox Name="Start" Margin="12,0" Click="Startup" Content="登录后在托盘启动"/>
+<CheckBox Name="Start" Margin="12,0" Click="Startup" Content="{DynamicResource 登录后在托盘启动}"/>
 </StackPanel>
 <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Name="Devices"/></ScrollViewer>
 </DockPanel>
 </Border>
-<StackPanel Name="MainPane" Grid.Column="1" Margin="28,22">
-<DockPanel Margin="0,0,0,16"><Button DockPanel.Dock="Right" Content="刷新" Click="Refresh" Background="White"/><TextBlock Text="音频控制中心" FontSize="25" FontWeight="SemiBold" VerticalAlignment="Center"/></DockPanel>
-<Border CornerRadius="22" Height="180" ClipToBounds="True">
-<Border.Background><LinearGradientBrush StartPoint="0,1" EndPoint="1,0"><GradientStop Color="#D4EEDF"/><GradientStop Color="#F7FBF9" Offset=".54"/><GradientStop Color="#C3D4CD" Offset="1"/></LinearGradientBrush></Border.Background>
+<StackPanel Name="MainPane" Grid.Column="1" Margin="30,23">
+<DockPanel Margin="0,0,0,18">
+<Button Click="ToTray" DockPanel.Dock="Right" Background="#F1E8E8" Margin="7,0,0,0" Padding="11,8" AutomationProperties.Name="Close"><Path Stroke="#9D5356" StrokeThickness="1.6" Data="M1,1L11,11 M11,1L1,11"/></Button>
+<Button Click="Minimize" DockPanel.Dock="Right" Background="#E8EDEB" Margin="15,0,0,0" Padding="11,8" AutomationProperties.Name="Minimize"><Path Stroke="#52655F" StrokeThickness="1.6" Data="M0,6H12"/></Button><Button DockPanel.Dock="Right" Background="White" Margin="8,0,0,0" Padding="11,7" Click="OpenLanguages"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE774;" VerticalAlignment="Center" Margin="0,0,6,0"/><TextBlock Text="{Binding ElementName=Languages,Path=SelectedItem.Content}"/><TextBlock Text="  ▾"/></StackPanel></Button><ComboBox DockPanel.Dock="Right" Name="Languages" Width="1" Height="1" Focusable="False" MinWidth="0"><ComboBoxItem Name="SystemOption"/><ComboBoxItem Content="简体中文"/><ComboBoxItem Content="English"/><ComboBoxItem Content="Bahasa Indonesia"/></ComboBox><Button DockPanel.Dock="Right" Content="{DynamicResource 刷新}" Click="Refresh" Background="White"/><Border Background="Transparent" MouseLeftButtonDown="Drag"><TextBlock Text="{DynamicResource 音频控制中心}" FontSize="24" FontWeight="SemiBold" VerticalAlignment="Center"/></Border></DockPanel>
+<Border CornerRadius="25" Height="222" ClipToBounds="True">
+<Border.Background><LinearGradientBrush StartPoint="0,1" EndPoint="1,0"><GradientStop Color="#C0EAD9"/><GradientStop Color="#E4F5F1" Offset=".54"/><GradientStop Color="#C7D8E0" Offset="1"/></LinearGradientBrush></Border.Background>
 <Grid>
-<Canvas HorizontalAlignment="Right" Width="210" Height="180" IsHitTestVisible="False" Name="Art"/>
-<StackPanel Margin="25,26,188,0">
-<TextBlock Text="B L U E T O O T H    /    A 2 D P" Foreground="#307458" FontWeight="SemiBold" FontSize="12"/>
-<TextBlock Name="TitleText" FontSize="29" FontWeight="SemiBold" Margin="0,7,0,5" TextTrimming="CharacterEllipsis"/>
-<StackPanel Orientation="Horizontal"><Button Name="Kind" Click="ChooseKind" Padding="10,4" Background="White" Content="耳机  ▾"/><TextBlock Name="State" Margin="12,0,0,0" VerticalAlignment="Center" Foreground="#40584F"/></StackPanel>
-<TextBlock Name="Supported" Margin="0,10,0,0" Foreground="#30644D" TextTrimming="CharacterEllipsis"/>
+<Canvas HorizontalAlignment="Right" Width="252" Height="222" Background="Transparent" MouseLeftButtonUp="ChooseKind" Cursor="Hand" Name="Art"/>
+<StackPanel Margin="28,22,255,0">
+<StackPanel Orientation="Horizontal"><Path Stroke="#16775B" StrokeThickness="1.6" Data="M0,4L10,12L5,16V0L10,4L0,12" VerticalAlignment="Center"/><TextBlock Text="Bluetooth   /   A2DP" Margin="8,0" Foreground="#276653" FontWeight="SemiBold" FontSize="13"/></StackPanel>
+<TextBlock Name="TitleText" FontSize="32" FontWeight="SemiBold" Margin="0,7,0,9" TextTrimming="CharacterEllipsis"/>
+<StackPanel Orientation="Horizontal"><Button Name="Kind" Click="ChooseKind" Padding="10,4" Background="White" Content=""/><TextBlock Name="State" Margin="12,0,0,0" VerticalAlignment="Center" Foreground="#40584F"/></StackPanel>
+<TextBlock Name="Supported" Margin="0,12,0,2" Foreground="#30644D" TextTrimming="CharacterEllipsis"/><StackPanel Orientation="Horizontal" Name="Wave" Height="46" Margin="0,4,0,0"/>
 </StackPanel>
 </Grid></Border>
 <Border Style="{StaticResource card}" Margin="0,17">
 <UniformGrid Columns="3">
-<StackPanel><TextBlock Style="{StaticResource small}" Text="驱动当前编码"/><TextBlock Name="Codec" FontSize="21" FontWeight="SemiBold" Margin="0,4,0,0"/></StackPanel>
-<StackPanel><TextBlock Style="{StaticResource small}" Text="传输码率"/><TextBlock Name="Rate" FontSize="21" FontWeight="SemiBold" Margin="0,4,0,0"/></StackPanel>
-<StackPanel><TextBlock Style="{StaticResource small}" Text="下次连接"/><TextBlock Name="Next" FontSize="21" FontWeight="SemiBold" Margin="0,4,0,0"/></StackPanel>
+<StackPanel><TextBlock Style="{StaticResource small}" Text="{DynamicResource 驱动当前编码}"/><TextBlock Name="Codec" FontSize="21" FontWeight="SemiBold" Margin="0,4,0,0"/></StackPanel>
+<StackPanel><TextBlock Style="{StaticResource small}" Text="{DynamicResource 传输码率}"/><TextBlock Name="Rate" FontSize="21" FontWeight="SemiBold" Margin="0,4,0,0"/></StackPanel>
+<StackPanel><TextBlock Style="{StaticResource small}" Text="{DynamicResource 下次连接}"/><TextBlock Name="Next" FontSize="21" FontWeight="SemiBold" Margin="0,4,0,0"/></StackPanel>
 </UniformGrid></Border>
 <Border Style="{StaticResource card}">
 <StackPanel>
-<DockPanel><Button DockPanel.Dock="Right" Name="Advanced" Click="Config" Content="高级设置  ↗" Padding="11,6"/><TextBlock Text="编码偏好" FontSize="17" FontWeight="SemiBold"/></DockPanel>
+<DockPanel><Button DockPanel.Dock="Right" Name="Advanced" Click="Config" Content="{DynamicResource 高级设置  ↗}" Padding="11,6"/><TextBlock Text="{DynamicResource 编码偏好}" FontSize="17" FontWeight="SemiBold"/></DockPanel>
 <StackPanel Orientation="Horizontal" Name="Choices" Margin="0,10,0,4"/><StackPanel Name="Hz" Orientation="Horizontal" Margin="0,0,0,9"/>
-<DockPanel><Button DockPanel.Dock="Right" Name="Reconnect" Content="立即重连" Margin="8,0,0,0" Click="Connect"/><Button DockPanel.Dock="Right" Name="Save" Background="#11834D" Foreground="White" Content="保存偏好" Click="Apply"/><TextBlock Name="Note" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" Style="{StaticResource small}"/></DockPanel>
+<DockPanel><Button DockPanel.Dock="Right" Name="Reconnect" Content="" Margin="8,0,0,0" Click="Connect"/><Button DockPanel.Dock="Right" Name="Save" Background="#11834D" Foreground="White" Content="{DynamicResource 保存偏好}" Click="Apply"/><TextBlock Name="Note" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" Style="{StaticResource small}"/></DockPanel>
 </StackPanel></Border>
-<TextBlock Name="Footer" Style="{StaticResource small}" Margin="4,14,0,0"/>
+<TextBlock Name="Footer" Style="{StaticResource small}" Margin="4,16,0,0"/>
 </StackPanel>
-<Border Name="Overlay" Grid.ColumnSpan="2" Visibility="Collapsed" Background="#55404C48">
+<Border Grid.ColumnSpan="2" VerticalAlignment="Top" Height="20" Background="Transparent" MouseLeftButtonDown="Drag"/><Border Name="Overlay" Grid.ColumnSpan="2" Visibility="Collapsed" Background="#55404C48">
 <Border Width="338" Height="196" CornerRadius="26" Background="#FAFFFE" HorizontalAlignment="Center" VerticalAlignment="Center">
 <Border.Effect><DropShadowEffect ShadowDepth="7" BlurRadius="35" Opacity=".17"/></Border.Effect>
 <StackPanel VerticalAlignment="Center">
@@ -81,7 +84,18 @@
 <TextBlock Name="Stage" HorizontalAlignment="Center" FontSize="20" FontWeight="SemiBold"/>
 <TextBlock Name="Detail" HorizontalAlignment="Center" Margin="0,9,0,0" Style="{StaticResource small}" TextTrimming="CharacterEllipsis" MaxWidth="305"/>
 </StackPanel></Border></Border>
-</Grid></Window>
+<Border Name="Editor" Grid.ColumnSpan="2" Background="#6650645D" Visibility="Collapsed">
+<Border Padding="26" Width="740" CornerRadius="26" Background="White" HorizontalAlignment="Center" VerticalAlignment="Center">
+<StackPanel>
+<DockPanel><Button DockPanel.Dock="Right" Name="ResetIcon" Click="EndEdit" Content="{DynamicResource 自动识别}"/><TextBlock FontSize="22" FontWeight="SemiBold" Text="{DynamicResource 设备外观}"/></DockPanel>
+<TextBlock Name="EditName" Margin="0,0,0,12" TextTrimming="CharacterEllipsis" Style="{StaticResource small}"/>
+<UniformGrid Name="Models" Columns="5" Rows="3"/>
+<TextBlock Margin="6,16,0,10" Text="{DynamicResource 颜色}"/>
+<StackPanel Name="Swatches" Orientation="Horizontal"/>
+<StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0"><Button Name="CancelEdit" Click="EndEdit" Background="#EEF2F0" Content="{DynamicResource 取消}"/><Button Click="EndEdit" Background="#11834D" Foreground="White" Content="{DynamicResource 完成}" Margin="8,0,0,0"/></StackPanel>
+</StackPanel></Border></Border>
+</Grid></Viewbox></Window>
+
 
 
 

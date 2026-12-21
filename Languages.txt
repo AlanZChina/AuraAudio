@@ -1,0 +1,77 @@
+其他|Other|Lainnya
+正在切换，请稍等|Switching audio…|Mengalihkan audio…
+正在重新连接  ·  |Reconnecting  ·  |Menyambungkan ulang  ·  
+打开 EC Sound|Open EC Sound|Buka EC Sound
+蓝牙设备管理|Bluetooth settings|Pengaturan Bluetooth
+退出|Quit|Keluar
+没有已连接的设备|No devices connected|Belum terhubung
+暂无音频设备|No audio devices|Tidak ada perangkat
+点此修改识别类型，仅影响图标和分类|Change the display category and icon|Ganti kategori dan ikon
+立即重连|Reconnect|Hubungkan ulang
+立即连接|Connect|Hubungkan
+选择编码并保存，重新连接设备后生效。|Save your codec, then reconnect to apply.|Simpan codec, lalu sambungkan ulang.
+关闭窗口后保留在托盘  ·  右键托盘图标可退出|Closing keeps EC Sound in the tray. Right-click its icon to quit.|EC Sound tetap aktif di baki sistem. Klik kanan ikon untuk keluar.
+请前往蓝牙设置连接设备|Connect in Bluetooth settings|Hubungkan di pengaturan Bluetooth
+  ·  Windows 蓝牙音频|  ·  Windows audio|  ·  Audio Windows
+请检查连接，或关闭仅显示已连接。|Check Bluetooth or turn off the filter.|Periksa Bluetooth atau matikan filter.
+需要单独安装 Alternative A2DP Driver 并连接耳机。|Install Alternative A2DP Driver separately to change codecs.|Pasang Alternative A2DP Driver untuk mengubah codec.
+设备支持   |Supported   |Didukung   
+   ·   其他|   ·   Other|   ·   Lainnya
+此驱动版本仅供查看，请在高级设置中修改。|Read-only driver version. Use Advanced.|Versi ini hanya bisa dibaca. Pilih Lanjutan.
+点击保存偏好，或直接保存并连接。|Save, or save and connect now.|Simpan atau langsung hubungkan.
+无法读取驱动，请检查安装后刷新。|Driver unavailable. Check installation and refresh.|Periksa instalasi driver lalu muat ulang.
+保存并连接|Save & connect|Simpan & hubungkan
+  ·  通话中|  ·  In call|  ·  Panggilan
+  ·  音频流已打开|  ·  Streaming|  ·  Streaming
+外部配置已变化，请刷新。|Settings changed. Refresh first.|Pengaturan berubah. Muat ulang dulu.
+读取失败，请刷新|Read failed. Refresh.|Gagal membaca. Muat ulang.
+已保存。请点击右侧按钮连接设备。|Saved. Connect to apply.|Tersimpan. Hubungkan untuk menerapkan.
+保存未确认，请刷新或检查高级设置。|Save failed. Refresh or check Advanced.|Gagal menyimpan. Periksa Lanjutan.
+正在保存偏好|Saving preferences…|Menyimpan preferensi…
+无法修改登录启动设置。|Could not change startup settings.|Gagal mengubah pengaturan mulai otomatis.
+无法打开，请检查系统或驱动安装。|Could not open. Check Windows or driver installation.|Gagal membuka. Periksa Windows atau driver.
+头戴耳机|Headphones|Headphone
+入耳耳机|Earbuds|Earbud
+音箱|Speaker|Speaker
+音频设备|Audio devices|Perangkat audio
+状态未知|Unknown|Tidak diketahui
+已连接|Connected|Terhubung
+未连接|Offline|Terputus
+自动识别|Automatic|Otomatis
+无法保存设备类型。|Cannot save device type.|Gagal menyimpan jenis perangkat.
+采样率|Sample rate|Laju sampel
+保存后重新连接，确认实际采样率。|Reconnect after saving to check the sample rate.|Sambungkan ulang untuk memeriksa laju sampel.
+正在检查音频设备|Checking audio device…|Memeriksa perangkat…
+未能连接，请在左侧打开蓝牙设置。|Connection failed. Open Bluetooth settings.|Gagal terhubung. Buka pengaturan Bluetooth.
+没有可用音频端点，请用系统蓝牙设置连接。|No audio endpoint. Connect in Bluetooth settings.|Audio tidak tersedia. Buka pengaturan Bluetooth.
+暂时断开 |Disconnecting |Memutuskan 
+未确认断开，请在系统蓝牙设置中重连。|Disconnect unconfirmed. Use Bluetooth settings.|Belum terputus. Buka pengaturan Bluetooth.
+正在重新连接|Reconnecting…|Menyambungkan ulang…
+正在连接|Connecting…|Menyambungkan…
+  ·  请保持设备开启|  ·  Keep the device on|  ·  Biarkan perangkat menyala
+音频端点已连接，播放音乐确认实际编码。|Connected. Play music to check the codec.|Terhubung. Putar musik untuk memeriksa codec.
+连接超时，请确认设备已开机或用系统设置连接。|Timed out. Check power or connect in Settings.|Waktu habis. Periksa daya atau buka Pengaturan.
+系统未完成连接，请打开左侧蓝牙设置。|Connection failed. Open Bluetooth settings.|Gagal terhubung. Buka pengaturan Bluetooth.
+仅显示已连接|Connected only|Hanya terhubung
+连接或配对设备   ↗|Connect or pair   ↗|Sambung atau pasangkan   ↗
+系统声音设置   ↗|Sound settings   ↗|Pengaturan suara   ↗
+登录后在托盘启动|Start in tray at login|Mulai saat masuk
+刷新|Refresh|Muat ulang
+音频控制中心|Audio control center|Pusat kontrol audio
+耳机  ▾|Headphones  ▾|Headphone  ▾
+驱动当前编码|Active codec|Codec aktif
+传输码率|Bitrate|Bitrate
+下次连接|Next connection|Koneksi berikutnya
+高级设置  ↗|Advanced  ↗|Lanjutan  ↗
+编码偏好|Codec preferences|Preferensi codec
+保存偏好|Save|Simpan
+跟随系统|System default|Ikuti sistem
+安装成功，已创建桌面快捷方式。|Installed. A desktop shortcut is ready.|Terpasang. Pintasan desktop sudah tersedia.
+无法保存语言设置。|Could not save language.|Gagal menyimpan bahasa.
+无线豆式|Buds|Buds
+耳挂式|Ear hooks|Earhook
+设备外观|Device appearance|Tampilan perangkat
+颜色|Color|Warna
+取消|Cancel|Batal
+完成|Done|Selesai
+通用音频|Audio|Audio

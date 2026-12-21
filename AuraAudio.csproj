@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 <PropertyGroup>
-<OutputType>WinExe</OutputType>
+<AssemblyName>ECSound</AssemblyName><RootNamespace>AuraAudio</RootNamespace><OutputType>WinExe</OutputType>
 <TargetFramework>net10.0-windows</TargetFramework>
 <UseWPF>true</UseWPF><UseWindowsForms>true</UseWindowsForms>
 <RuntimeIdentifier>win-x64</RuntimeIdentifier>
@@ -8,8 +8,10 @@
 <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
 <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
 <ApplicationIcon>Aura.ico</ApplicationIcon>
-<DebugType>none</DebugType><DebugSymbols>false</DebugSymbols><Version>0.2.0</Version>
+<DebugType>none</DebugType><DebugSymbols>false</DebugSymbols><Company>ECT</Company><Product>EC Sound</Product><Version>0.3.0</Version>
 </PropertyGroup>
-<ItemGroup><Resource Include="Aura.ico"/><EmbeddedResource Include="ThirdParty.txt"/></ItemGroup></Project>
+<ItemGroup><Resource Include="Aura.ico"/><EmbeddedResource Include="Icons/*.png"/><EmbeddedResource Include="Languages.txt"/><EmbeddedResource Include="ThirdParty.txt"/></ItemGroup></Project>
+
+
 
 
