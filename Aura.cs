@@ -30,6 +30,9 @@ public partial class Aura : Window
     [STAThread]
     public static void Main(string[] args)
     {
+        if(args.Length==3 && args[0]=="--apply-audio"){
+            Environment.ExitCode=DriverBinding.Apply(args[1],args[2]);return;
+        }
         if (args.Contains("--self-test")) { try { Checks.Run(); } catch (Exception ex) { File.WriteAllText("test-error.txt", ex.ToString()); Environment.ExitCode = 1; } return; }
         if(args.Contains("--lyric-check")){
             var body=SearchLyrics("Coldplay - Yellow (Official Video)","Coldplay",271,CancellationToken.None).GetAwaiter().GetResult();
@@ -45,7 +48,11 @@ public partial class Aura : Window
         {
             w.ContentRendered += async (_, _) =>
             {
-                if(args.Contains("--drivers"))w.Config(null,null);
+                if(args.Contains("--drivers")){
+                    w.Config(null,null);
+                    if(args.Contains("--online"))w.OnlineTab.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    await System.Threading.Tasks.Task.Delay(600);
+                }
                 if(args.Contains("--aac-guide")){
                     int before=w.pending;
                     w.Choices.Children.OfType<Button>().Single(b=>b.Tag is 2).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
@@ -111,6 +118,25 @@ public partial class Aura : Window
                     w.OpenPlayer(null, null);
                     for (int i = 0; i < args.Count(a => a == "--cycle"); i++) w.Cycle(null, null);
                     await System.Threading.Tasks.Task.Delay(1600);
+                    if(args.Contains("--sing")){
+                        w.mediaClock.Stop();
+                        w.ResetLyrics();w.manual=true;
+                        w.lyrics.AddRange(ParseLrc(new[]{"[00:00.00]城市的灯慢慢亮起","[00:03.00]跟着节拍，唱出你的声音","[00:07.00]让每个音符落在星光里"}));
+                        w.playing=false;w.seconds=5;
+                        w.KButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                        w.ShowLyrics(5);
+                        if(w.SingTime.Width!=100 || w.SingLine.Text!=w.lyrics[1].text || w.SingNext.Text!=w.lyrics[2].text)throw new Exception("Karaoke timing");
+                    }
+                    if(args.Contains("--measure")){
+                        w.Full(null,null);
+                        var times=new List<long>();
+                        void CountFrame(object o,EventArgs e)=>times.Add(Environment.TickCount64);
+                        System.Windows.Media.CompositionTarget.Rendering+=CountFrame;
+                        await System.Threading.Tasks.Task.Delay(2600);
+                        System.Windows.Media.CompositionTarget.Rendering-=CountFrame;
+                        File.WriteAllText("frames8.txt",string.Join(",",times));
+                        w.Full(null,null);
+                    }
                     File.WriteAllText("player-test.txt", $"media={w.session != null} controls={w.Play.IsEnabled} spectrum={w.bands?.failed == false} max={w.Scene.Data.Max()}");
                 }
                 if (args.Contains("--editor"))
@@ -224,10 +250,10 @@ public partial class Aura : Window
     }
     public Aura()
     {
-        InitializeComponent(); InitMeter(); InitLanguage(); InitTheme(); InitPlayer(); LoadRadio();
+        InitializeComponent(); InitMeter(); InitLanguage(); InitTheme(); InitPlayer(); Loaded+=(_,_)=>LoadRadio();
         Start.IsChecked = Registry.GetValue(@"HKEY_CURRENT_USER\" + Run, "AuraAudio", null) != null;
         Refresh(null, null);
-        timer.Tick += (_, _) => { if (busy) return; var now = Radio.Scan(); if (now.Count != radio.Count || now.Any(x => !radio.TryGetValue(x.Key, out var v) || v != x.Value)) Refresh(null, null); else { UpdateStatus(); BindMeter(); } };
+        timer.Tick += (_, _) => { if (busy || Player.IsVisible || DriverPanel.IsVisible) return; LoadRadio(false); var now = Radio.Scan(); if (now.Count != radio.Count || now.Any(x => !radio.TryGetValue(x.Key, out var v) || v != x.Value)) Refresh(null, null); else { UpdateStatus(); BindMeter(); } };
         IsVisibleChanged += (_, _) => timer.IsEnabled = IsVisible;
         Closing += (_, e) => { if (!quit && tray != null) { e.Cancel=true; Minimize(null,null); } };
     }
@@ -235,10 +261,10 @@ public partial class Aura : Window
     void SetupTray()
     {
         var menu = new Forms.ContextMenuStrip();
-        menu.Items.Add(T("打开 EZ Sound"), null, (_, _) => Reveal());
+        menu.Items.Add(T("打开 EZSOUND"), null, (_, _) => Reveal());
         menu.Items.Add(T("蓝牙设备管理"), null, (_, _) => Bluetooth(null, null));
         menu.Items.Add(T("退出"), null, (_, _) => { quit = true; Application.Current.Shutdown(); });
-        tray = new Forms.NotifyIcon { Icon = System.Drawing.Icon.ExtractAssociatedIcon(Environment.ProcessPath), Text = "EZ Sound", ContextMenuStrip = menu, Visible = true };
+        tray = new Forms.NotifyIcon { Icon = System.Drawing.Icon.ExtractAssociatedIcon(Environment.ProcessPath), Text = "EZSOUND", ContextMenuStrip = menu, Visible = true };
         tray.MouseClick += (_, e) => { if (e.Button == Forms.MouseButtons.Left) Reveal(); };
         Application.Current.Exit += (_, _) => tray.Dispose();
     }

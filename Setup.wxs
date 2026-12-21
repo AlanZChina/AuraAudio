@@ -1,6 +1,6 @@
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
-<Package Name="EZ Sound" Version="0.7.0" Manufacturer="EZTECH" UpgradeCode="41532A66-115B-4638-9D14-A70D8EADB2EF" Scope="perUser" InstallerVersion="500">
- <MajorUpgrade DowngradeErrorMessage="A newer EZ Sound is already installed."/>
+<Package Name="EZSOUND" Version="0.8.0" Manufacturer="EZTECH" UpgradeCode="41532A66-115B-4638-9D14-A70D8EADB2EF" Scope="perUser" InstallerVersion="500">
+ <MajorUpgrade DowngradeErrorMessage="A newer EZSOUND is already installed."/>
  <MediaTemplate EmbedCab="yes" CompressionLevel="none"/>
  <Icon Id="Aura.ico" SourceFile="Aura.ico"/>
  <Property Id="ARPPRODUCTICON" Value="Aura.ico"/>
@@ -9,8 +9,8 @@
    <Component Id="App" Guid="E8A86FE9-B528-4DE2-9E1D-CEBEB407A0A1">
     <File Id="Exe" Name="EZSound.exe" Source="bin\Release\net10.0-windows10.0.19041.0\win-x64\publish\EZSound.exe"/>
     <File Source="LICENSE"/><File Source="ThirdParty.txt"/>
-    <Shortcut Id="Menu" Directory="ProgramMenuFolder" Name="EZ Sound" Target="[#Exe]" WorkingDirectory="AppDir" Icon="Aura.ico"/>
-    <Shortcut Id="DesktopEntry" Directory="DesktopFolder" Name="EZ Sound" Target="[#Exe]" WorkingDirectory="AppDir" Icon="Aura.ico"/>
+    <Shortcut Id="Menu" Directory="ProgramMenuFolder" Name="EZSOUND" Target="[#Exe]" WorkingDirectory="AppDir" Icon="Aura.ico"/>
+    <Shortcut Id="DesktopEntry" Directory="DesktopFolder" Name="EZSOUND" Target="[#Exe]" WorkingDirectory="AppDir" Icon="Aura.ico"/>
     <RemoveFolder Id="Folder" On="uninstall"/>
     <RegistryValue Root="HKCU" Key="Software\AuraAudio" Name="Version" Type="string" Value="[ProductVersion]" KeyPath="yes"/>
     <RegistryValue Root="HKCU" Key="Software\Microsoft\Windows\CurrentVersion\Run" Name="AuraAudio" Type="string" Value="&quot;[#Exe]&quot; --tray"/>

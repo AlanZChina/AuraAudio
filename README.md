@@ -1,4 +1,4 @@
-# EZ Sound · EZTECH
+# EZSOUND · EZTECH
 
 **Windows 蓝牙音频控制中心 / Bluetooth audio for Windows**  
 Windows 11 x64 · 简体中文 / English / Bahasa Indonesia · 免费开源 / Free and open source · GPL-3.0-only
@@ -7,10 +7,16 @@ Windows 11 x64 · 简体中文 / English / Bahasa Indonesia · 免费开源 / Fr
 
 <img src="Icons/xm5-0.png" width="130" alt="Headphones"> <img src="Icons/pro-0.png" width="130" alt="In-ear"> <img src="Icons/wf5-0.png" width="130" alt="Buds"> <img src="Icons/hooks-4.png" width="130" alt="Ear hooks"> <img src="Icons/d32-0.png" width="130" alt="Speaker">
 
-## Driver manager · 0.7
+## Driver manager · 0.8
+
+- 「已安装」列出当前耳机可用的 Windows 与 Alternative A2DP 驱动。点击「应用」并确认 Windows 管理员提示后切换。播放会短暂中断，切换后可能需要重连。
+- 「在线获取」提供第三方官网和 GitHub 链接。仅两款可选辅助程序使用 WinGet 安装。StereoKeeper 可在通话后恢复立体声，AudioPlaybackConnector 可让电脑接收手机音频。两者均不提供 LDAC。测试签名驱动仅供查看。
+- 「无线硬件」列出系统当前识别到的蓝牙控制器、Wi-Fi 网卡及部分异常 USB 设备。内置控制器也可能使用 USB 总线。
+- 点击正在播放，按 K 或点「K歌模式」查看逐行同步歌词。LRCLIB 结果按清理后的歌名、歌手匹配，已知时长允许相差 3 秒。也可导入本地 LRC。此功能不消除人声或录音。
+
 
 - Windows 自带 A2DP 自动协商编码。可查看默认输出、检测信号和向选中的耳机发送半秒轻声测试音。应用无法从系统确认实际编码时显示横线。不会更改默认输出。
-- 使用 Alternative A2DP 时，AAC 由驱动设置管理。EZ Sound 不再直接写入此驱动的 AAC 偏好。重连后分开检查端点、驱动编码、码率和电平。电脑端有信号仍需本人确认耳机有声。
+- 使用 Alternative A2DP 时，AAC 由驱动设置管理。EZSOUND 不再直接写入此驱动的 AAC 偏好。重连后分开检查端点、驱动编码、码率和电平。电脑端有信号仍需本人确认耳机有声。
 - 点「驱动管理」查看所选耳机的驱动。需要增强功能时可访问 [第三方官网](https://www.bluetoothgoodies.com/a2dp/download/)，授权另计。当前仅对 1.9.0.1 开放部分编码写入。
 - [独立驱动实验](Lab/README.md) 已暂停。应用不再连接实验服务，安装包不包含驱动。
 
@@ -18,13 +24,13 @@ Windows selects codecs automatically with its inbox driver. Test audio sends a s
 
 ## Windows Bluetooth audio
 
-EZ Sound is a free Windows audio control app, not a driver or codec license. Open Bluetooth hardware to see the controller version, driver version and codec information when available. A Bluetooth version alone does not determine codec support. Click Now Playing to control the Windows media session and load a local timed LRC file. Effects use short in-memory WASAPI output samples. Audio stays in memory. Auto lyrics is on by default in the music view. It sends the track title and artist to [LRCLIB](https://lrclib.net/docs). Turn it off in the player for local LRC only. Sound settings adjusts device volume. The five-band EQ applies to local file previews on the default output and can export Equalizer APO settings. Use F11 or Esc to switch full screen. A player must publish metadata and commands to Windows.
+EZSOUND is a free Windows audio control app, not a driver or codec license. Open Wireless hardware to see the controller version, driver version and codec information when available. A Bluetooth version alone does not determine codec support. Click Now Playing to control the Windows media session and load a local timed LRC file. Effects use short in-memory WASAPI output samples. Audio stays in memory. Auto lyrics is on by default in the music view. It sends the track title and artist to [LRCLIB](https://lrclib.net/docs). Turn it off in the player for local LRC only. Sound settings adjusts device volume. The five-band EQ applies to local file previews on the default output and can export Equalizer APO settings. Use F11 or Esc to switch full screen. A player must publish metadata and commands to Windows.
 
 ## Quick start
 
-Install the MSI or run the portable EXE. The installer replaces Aura Audio 0.2, EC Sound 0.3 or EZ Sound 0.4. Quit any portable copy separately. The app follows your system language by default. Use the globe menu to switch languages. Select a paired classic Bluetooth audio device, click its picture and choose a design and finish. Reconnecting temporarily interrupts audio. EZ Sound does not switch the Windows default output.
+Install the MSI or run the portable EXE. The installer replaces Aura Audio 0.2, EC Sound 0.3 or EZSOUND 0.4. Quit any portable copy separately. The app follows your system language by default. Use the globe menu to switch languages. Select a paired classic Bluetooth audio device, click its picture and choose a design and finish. Reconnecting temporarily interrupts audio. EZSOUND does not switch the Windows default output.
 
-The app is free. Codec controls require a separate [Alternative A2DP Driver](https://www.bluetoothgoodies.com/a2dp/) installation and appropriate license. Only version 1.9.0.1 is enabled for writes. This preview is unsigned. To quit, right-click its tray icon. Startup at sign-in can be disabled in the sidebar.
+Use Installed to switch the selected headset between compatible installed drivers. Switching requires Windows approval and can interrupt playback. Get online links to third-party projects and offers two optional WinGet utilities. In the player press K to show timed lyrics. The app is free. Codec controls require a separate [Alternative A2DP Driver](https://www.bluetoothgoodies.com/a2dp/) installation and appropriate license. Only version 1.9.0.1 is enabled for writes. This preview is unsigned. To quit, right-click its tray icon. Startup at sign-in can be disabled in the sidebar.
 
 ## 使用
 
@@ -46,7 +52,7 @@ The app is free. Codec controls require a separate [Alternative A2DP Driver](htt
 
 ## 范围与限制
 
-EZ Sound 免费，不捆绑驱动、编码器或授权。使用 Windows 自带驱动时仍可查看设备、控制媒体并使用可视化，编码切换不可用。编码功能依赖单独安装并授权的 Alternative A2DP Driver，AAC 等功能取决于授权版本。没有该驱动时本工具不能增加 LDAC 支持。
+EZSOUND 免费，不捆绑驱动、编码器或授权。使用 Windows 自带驱动时仍可查看设备、控制媒体并使用可视化，编码切换不可用。编码功能依赖单独安装并授权的 Alternative A2DP Driver，AAC 等功能取决于授权版本。没有该驱动时本工具不能增加 LDAC 支持。
 
 本预览版仅对 1.9.0.1 开放写入。通过非官方注册表结构读取 Capability、Current、Next，仅在保存时写入所选设备 Next 下的 Codec 和选定的 LdacSamplingFrequency。驱动升级后字段可能变化。当前码率为驱动报告值，音频流未打开时显示横线。未确认的编码不提供切换。蓝牙处于连接状态不等于正在通过 A2DP 播放。未覆盖仅支持 LE Audio 的设备。
 
@@ -68,7 +74,7 @@ dotnet tool install --global wix --version 5.0.2
 
 ## Art / 图标
 
-The 168 transparent PNG stills and 273 turntable frames are generated locally with Blender 5.1 and Cycles. To render all models and finishes from the source directory, run the following command with Blender on PATH. No Blender installation is needed to run EZ Sound.
+The 168 transparent PNG stills and 273 turntable frames are generated locally with Blender 5.1 and Cycles. To render all models and finishes from the source directory, run the following command with Blender on PATH. No Blender installation is needed to run EZSOUND.
 
 ~~~text
 blender -b --factory-startup -P render.py -- 0:all 1:all 2:all 3:all 4:all 5:all 6:all 7:all 8:all 9:all 10:all 11:all 12:all 13:all 14:all 15:all 16:all 17:all 18:all 19:all 20:all
@@ -76,7 +82,7 @@ blender -b --factory-startup -P render.py -- 0:all 1:all 2:all 3:all 4:all 5:all
 
 语言表为 Languages.txt，各行按简体中文、英语、印尼语排列。程序沿用旧版注册表名称和仓库地址以便升级。
 
-EZ Sound matches device names locally. The illustrations are original approximations, not manufacturer models. Product names identify compatible device families only. Device names can be changed and some model generations look alike. Click the image to override the choice. The animated bars use local output spectra or peak levels, with no audio recording.
+EZSOUND matches device names locally. The illustrations are original approximations, not manufacturer models. Product names identify compatible device families only. Device names can be changed and some model generations look alike. Click the image to override the choice. The animated bars use local output spectra or peak levels, with no audio recording.
 
 设备名匹配示例包括 Sony WH-1000XM4 / XM5 / XM6、WF-1000XM4 / XM5、WH-CH720N、WH-CH520、LinkBuds、OpenRun、Beats Studio Pro、Apple AirPods / Pro / Max、Bose QC Ultra Earbuds 和 Edifier D32。仅按名称匹配系列，不识别每一代或实际机身颜色。图形为自行建模示意。电平条读取本地输出频谱或峰值，不录音。请在安装前退出旧便携版。
 

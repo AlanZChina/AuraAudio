@@ -29,9 +29,18 @@ public partial class Aura
     void ShowIndependent()
     {
         Supported.Text=mode==Backend.Windows ? "Windows   /   A2DP" : "A2DP";
-        var option=Tile(T(mode==Backend.Windows?"系统自动":"仅检测"),true);
-        option.IsHitTestVisible=false;option.Focusable=false; Choices.Children.Add(option);
-        Note.Text=T(mode==Backend.Windows?"Windows 自动协商编码，可测试此耳机。":"未识别驱动，仅检测输出。");
+        if(mode==Backend.Windows){
+            int known=0;
+            try{
+                using var c=Microsoft.Win32.Registry.LocalMachine.OpenSubKey(Root+@"\Capability\"+id);
+                known=Read(c,"Codec");
+            }catch{}
+            string codecs=OperatingSystem.IsWindowsVersionAtLeast(10,0,22000) && (known==0 || (known&2)!=0) ? "SBC   ·   AAC" : "SBC";
+            var label=new TextBlock{Text=T(known==0?"系统编码示例":"可协商编码")+"     "+codecs,
+                FontSize=15,FontWeight=FontWeights.SemiBold,Margin=new Thickness(0,4,0,8)};
+            Choices.Children.Add(label);
+        }else Choices.Children.Add(new TextBlock{Text=T("仅检测")});
+        Note.Text=T(mode==Backend.Windows?"由 Windows 自动选择，当前编码无法读取。":"未识别驱动，仅检测输出。");
         RefreshIndependent();
     }
     void RefreshIndependent()

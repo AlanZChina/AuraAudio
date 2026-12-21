@@ -13,6 +13,7 @@ public partial class Aura
     static readonly HttpClient client = new() { Timeout = TimeSpan.FromSeconds(8), MaxResponseContentBufferSize = 4000000 };
     CancellationTokenSource lookup;
     bool manual;
+    string lookupState="";
     string attempted;
     static string Canon(string s) => Regex.Replace(s.ToLowerInvariant(), @"[^\p{L}\p{N}]", "");
     static async Task<string> SearchLyrics(string title, string artist, double duration, CancellationToken ct)
@@ -24,7 +25,7 @@ public partial class Aura
             (artist,title) = (pair[0],pair[1]);
         if (Canon(title)=="" || Canon(artist)=="" || title.Length>160 || artist.Length>120) return null;
         using var request = new HttpRequestMessage(HttpMethod.Get,"https://lrclib.net/api/search?track_name="+Uri.EscapeDataString(title)+"&artist_name="+Uri.EscapeDataString(artist));
-        request.Headers.UserAgent.ParseAdd("EZSound/0.7.0 (https://github.com/AlanZChina/AuraAudio)");
+        request.Headers.UserAgent.ParseAdd("EZSound/0.8.0 (https://github.com/AlanZChina/AuraAudio)");
         using var response = await client.SendAsync(request,ct).ConfigureAwait(false);
         response.EnsureSuccessStatusCode();
         using var doc = JsonDocument.Parse(await response.Content.ReadAsByteArrayAsync(ct).ConfigureAwait(false));
@@ -40,7 +41,7 @@ public partial class Aura
     }
     void ResetLyrics()
     {
-        CancelLookup(); manual=false; lyrics.Clear(); Lyric.Text=Following.Text="";
+        CancelLookup(); manual=false; lookupState=""; lyrics.Clear(); Lyric.Text=Following.Text="";
     }
     void ChangeAuto(object s,RoutedEventArgs e)
     {
@@ -52,14 +53,17 @@ public partial class Aura
     {
         if(!Player.IsVisible || WindowState==WindowState.Minimized || manual || lyrics.Count>0 || AutoLrc.IsChecked!=true ||
             attempted==track || Environment.GetCommandLineArgs().Contains("--preview")) return;
-        attempted=track;
+        attempted=track; lookupState=T("正在匹配同步歌词…");
         var ct=(lookup=new CancellationTokenSource()).Token;
         try
         {
             await Task.Delay(650,ct);
             var body=await SearchLyrics(title??"",artist??"",duration,ct);
-            if(!ct.IsCancellationRequested && body!=null) lyrics.AddRange(ParseLrc(body.Split('\n')));
+            if(ct.IsCancellationRequested)return;
+            if(body!=null)lyrics.AddRange(ParseLrc(body.Split('\n')));
+            lookupState=lyrics.Count==0?T("未找到同步歌词，可导入 LRC"):"";
         }
-        catch(Exception) { /* Missing or unavailable lyrics leave the stage clear. */ }
+        catch(OperationCanceledException) when(ct.IsCancellationRequested) {}
+        catch(Exception) { if(!ct.IsCancellationRequested)lookupState=T("歌词获取失败，请重开自动歌词或导入 LRC"); }
     }
 }

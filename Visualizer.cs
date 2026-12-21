@@ -100,55 +100,62 @@ public sealed class Visualizer : FrameworkElement
         var g = new RadialGradientBrush(color, Color.FromArgb(0, color.R, color.G, color.B));
         d.PushOpacity(opacity); d.DrawEllipse(g, null, new Point(x, y), w, h); d.Pop();
     }
-    readonly double[,] trails = new double[36, 28];
-    int head;
-    void Piano(DrawingContext d, double w, double h)
+    readonly double[] notes=new double[28], sustain=new double[28];
+    static readonly Brush dusk=Ramp(90,"#000000","#090D20","#151630","#05050B","#000000");
+    static readonly Brush[] beams=Enumerable.Range(0,28).Select(i=>{
+        var c=((SolidColorBrush)hue[135+i*4]).Color;
+        var b=new LinearGradientBrush(Color.FromArgb(0,c.R,c.G,c.B),c,90);
+        b.Freeze();return (Brush)b;
+    }).ToArray();
+    static readonly Pen rim=new(shine,1), rail=new(Aurora,2);
+    DrawingGroup keys;
+    double keyWidth,keyHeight;
+    void Piano(DrawingContext d,double w,double h)
     {
-        const int count = 28;
-        double gap = w * .043, step = (w - gap * 2) / count, top = h * .65, length = h * .28;
-        Glow(d, w * .5, h * .64, w * .56, h * .66, C("#39366C"), .46);
-        for (int i = 0; i < count; i++)
-        {
-            double x = gap + step * i, v = trails[head, i], press = v * v * 8;
-            var col = hue[140 + i * 3];
-            for (int j = 0; j < 35; j++)
-            {
-                double history = trails[(head - j + 36) % 36, i];
-                if (history < .08) continue;
-                d.PushOpacity((1 - j / 35d) * history * .83);
-                double wid = step * .51 * (.48 + history * .52);
-                d.DrawRoundedRectangle(col, null, new Rect(x + step * .5 - wid / 2, top - (j + 1) * h * .0176, wid, h * .018 + 1), 3, 3);
-                d.Pop();
-            }
-            if(v>.06)
-            {
-                d.PushOpacity(v);
-                d.DrawEllipse(col,null,new Point(x+step*.5,top-3),step*.43,3);
-                for(int m=0;m<6;m++)
-                {
-                    double life=(t*1.6+i*.73+m*.167)%1;
-                    d.DrawEllipse(white,null,new Point(x+step*(.5+.39*Sin(17*life+i)),top-life*h*.49*v),1.65-life,1.65-life);
+        double gap=w*.052, step=(w-2*gap)/28, top=h*.65, length=h*.26;
+        if(step<6||length<8)return;
+        if(keys==null || keyWidth!=w || keyHeight!=h){
+            keyWidth=w;keyHeight=h;
+            keys=new DrawingGroup();
+            using(var k=keys.Open()){
+                k.DrawRectangle(dusk,null,new Rect(0,0,w,h));
+                Glow(k,w*.38,h*.66,w*.52,h*.55,C("#473483"),.43);
+                Glow(k,w*.8,h*.65,w*.35,h*.51,C("#255297"),.29);
+                k.DrawRoundedRectangle(ink,null,new Rect(gap-8,top-6,w-gap*2+16,length+21),9,9);
+                for(int i=0;i<28;i++){
+                    double x=gap+i*step;
+                    k.DrawRoundedRectangle(keyFront,null,new Rect(x,top,step-1.3,length+6),3,3);
+                    k.DrawRoundedRectangle(Ivory,null,new Rect(x,top,step-1.3,length),3,3);
                 }
-                d.Pop();
             }
-            d.DrawRoundedRectangle(keyFront, null, new Rect(x, top, step - 1.7, length + 10), 3, 3);
-            d.DrawRoundedRectangle(Ivory, null, new Rect(x, top + press, step - 1.7, length), 3, 3);
-            if (v > .1)
-            {
-                d.PushOpacity(v * .92);
-                d.DrawRoundedRectangle(new LinearGradientBrush(((SolidColorBrush)col).Color, Colors.Transparent, 90), null, new Rect(x, top + press, step - 2, length * .94), 3, 3);
-                d.Pop();
+            keys.Freeze();
+        }
+        d.DrawDrawing(keys);
+        for(int i=0;i<28;i++){
+            double x=gap+i*step,mid=x+step*.5,v=notes[i],a=sustain[i];
+            if(a<.025)continue;
+            var color=hue[135+i*4];
+            double height=h*(.035+.55*a),width=step*(.21+.27*a);
+            d.PushOpacity(Min(1,a*1.55));
+            d.DrawRoundedRectangle(beams[i],null,new Rect(mid-width/2,top-height,width,height),width/2,width/2);
+            d.DrawEllipse(color,null,new Point(mid,top),step*.43,2.4);
+            for(int j=0;j<3;j++){
+                double life=(t*.75+i*.331+j*.333)%1;
+                d.DrawEllipse(white,null,new Point(mid+step*.31*Sin(life*8+i),top-height*life),1.5-life,1.5-life);
             }
+            d.Pop();
+            d.PushOpacity(v*.82);
+            d.DrawRoundedRectangle(color,null,new Rect(x,top,step-1.3,length+4),3,3);
+            d.Pop();
         }
-        for (int i = 0; i < count - 1; i++)
-        {
-            if (i % 7 == 2 || i % 7 == 6) continue;
-            double x = gap + (i + 1) * step - step * .305, v = trails[head, i], len = length * .59 + v * 5;
-            d.DrawRoundedRectangle(ink, null, new Rect(x - 1, top, step * .62, len + 7), 3, 3);
-            d.DrawRoundedRectangle(Ebony, null, new Rect(x, top, step * .56, len), 2, 2);
-            d.DrawLine(new Pen(white, 1), new Point(x + 2, top + len - 2), new Point(x + step * .56 - 2, top + len - 2));
+        for(int i=0;i<27;i++){
+            if(i%7==2 || i%7==6)continue;
+            double x=gap+(i+1)*step-step*.305,len=length*.59+notes[i]*3;
+            d.DrawRoundedRectangle(ink,null,new Rect(x-1,top,step*.62,len+6),3,3);
+            d.DrawRoundedRectangle(Ebony,null,new Rect(x,top,step*.56,len),2,2);
+            d.DrawLine(rim,new Point(x+2,top+len-2),new Point(x+step*.56-2,top+len-2));
         }
-        d.DrawLine(new Pen(Aurora, 2), new Point(gap, top), new Point(w - gap, top));
+        d.DrawLine(rail,new Point(gap,top),new Point(w-gap,top));
     }
     static readonly SolidColorBrush white = B("#F0F8FF");
     static readonly Brush[] balls = Enumerable.Range(0, 4).Select(i =>
@@ -167,12 +174,13 @@ public sealed class Visualizer : FrameworkElement
     public void Advance(double dt)
     {
         for(int i=0;i<64;i++) crest[i]=Max(Data[i], crest[i]-dt*.63);
-        t += dt * (.37 + Data.Average() * 1.9); head = (head + 1) % 36;
+        t += dt * (.37 + Data.Average() * 1.9);
         for (int i = 0; i < 28; i++)
         {
             int k = 5 + i * 2;
             double v = Clamp((Data[k] - .09) * 1.42 + Max(0, Data[k] - Data[k + 1]) * .8, 0, 1);
-            trails[head, i] = Max(trails[(head + 35) % 36, i] * .75, v * (.58 + .42*v));
+            notes[i]+=(v*v-notes[i])*(1-Exp(-dt*(v*v>notes[i]?32:10)));
+            sustain[i]+=(notes[i]-sustain[i])*(1-Exp(-dt*(notes[i]>sustain[i]?20:5)));
         }
         InvalidateVisual();
     }

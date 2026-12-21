@@ -29,7 +29,7 @@ public partial class Aura
         if (tray != null)
         {
             var items = tray.ContextMenuStrip.Items;
-            items[0].Text = T("打开 EZ Sound"); items[1].Text = T("蓝牙设备管理"); items[2].Text = T("退出");
+            items[0].Text = T("打开 EZSOUND"); items[1].Text = T("蓝牙设备管理"); items[2].Text = T("退出");
         }
     }
     void OpenLanguages(object sender, RoutedEventArgs args)

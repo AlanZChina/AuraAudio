@@ -1,7 +1,7 @@
 其他|Other|Lainnya
 正在切换，请稍等|Switching audio…|Mengalihkan audio…
 正在重新连接  ·  |Reconnecting  ·  |Menyambungkan ulang  ·  
-打开 EZ Sound|Open EZ Sound|Buka EZ Sound
+打开 EZSOUND|Open EZSOUND|Buka EZSOUND
 蓝牙设备管理|Bluetooth settings|Pengaturan Bluetooth
 退出|Quit|Keluar
 没有已连接的设备|No devices connected|Belum terhubung
@@ -103,7 +103,7 @@
 
 点击全屏|Full screen|Layar penuh
 自动歌词|Auto lyrics|Lirik otomatis
-开启后，仅在播放页向 LRCLIB 发送歌名和歌手。|When enabled, EZ Sound sends only the title and artist to LRCLIB while this page is open.|Saat aktif, hanya judul dan artis dikirim ke LRCLIB selama halaman ini terbuka.
+开启后，仅在播放页向 LRCLIB 发送歌名和歌手。|When enabled, EZSOUND sends only the title and artist to LRCLIB while this page is open.|Saat aktif, hanya judul dan artis dikirim ke LRCLIB selama halaman ini terbuka.
 音量|Volume|Volume
 均衡器|Equalizer|Ekualiser
 原声|Flat|Datar
@@ -154,8 +154,39 @@ AAC 请在驱动设置中启用。|Enable AAC in Driver settings.|Aktifkan AAC d
 增强模式|Enhanced|Lanjutan
 仅检测|Detection only|Deteksi saja
 未识别音频驱动|Audio driver not identified|Driver audio tidak dikenali
-系统自动协商编码，无需购买驱动。播放音乐后，可用「测试声音」检查耳机输出。|Windows selects the codec automatically. No purchase required. Use Test sound to check this device.|Windows memilih codec secara otomatis tanpa biaya. Gunakan tes suara untuk memeriksa perangkat.
+Windows 11 支持 SBC 和 AAC。系统根据耳机能力自动选择，本应用无法确认当前编码或强制切换。|Windows 11 supports SBC and AAC. Windows selects a codec supported by the headset. The app cannot verify or force the active codec.|Windows 11 mendukung SBC dan AAC. Windows memilih sesuai dukungan headset. Aplikasi tidak dapat membaca atau memaksa codec aktif.
 选择这副耳机，在驱动设置中确认 AAC 授权并启用 AAC。重连后回到这里刷新，再测试声音。若无声，请切回 SBC 或 LDAC。|Select these headphones in Driver settings. Check your AAC license and enable AAC there. Reconnect, refresh here and test sound. If silent, switch back to SBC or LDAC.|Pilih headset ini di pengaturan driver. Periksa lisensi AAC dan aktifkan AAC. Sambungkan ulang, segarkan dan tes suara. Jika senyap, kembali ke SBC atau LDAC.
 连接耳机后刷新。识别驱动前不会写入编码偏好。|Connect your headphones and refresh. Codec changes stay disabled until the driver is identified.|Hubungkan headset dan segarkan. Perubahan codec dinonaktifkan hingga driver dikenali.
-EZ Sound 免费，不安装驱动。LDAC 等扩展功能取决于耳机和第三方驱动，可能需要另购授权。|EZ Sound is free and installs no drivers. LDAC and other extras depend on your headphones and a third-party driver that may require a paid license.|EZ Sound gratis dan tidak memasang driver. LDAC dan fitur tambahan bergantung pada headset dan driver pihak ketiga yang mungkin berbayar.
+EZSOUND 免费，不安装驱动。LDAC 等扩展功能取决于耳机和第三方驱动，可能需要另购授权。|EZSOUND is free and installs no drivers. LDAC and other extras depend on your headphones and a third-party driver that may require a paid license.|EZSOUND gratis dan tidak memasang driver. LDAC dan fitur tambahan bergantung pada headset dan driver pihak ketiga yang mungkin berbayar.
 仅显示驱动报告的编码。修改设置后请刷新，再测试声音。|Only codecs reported by the driver are shown. Refresh after changes and test sound.|Hanya codec yang dilaporkan driver yang ditampilkan. Segarkan setelah perubahan dan tes suara.
+系统编码示例|Windows codec examples|Contoh codec Windows
+可协商编码|Codec options (automatic)|Opsi codec (otomatis)
+由 Windows 自动选择，当前编码无法读取。|Windows chooses automatically. Active codec unavailable.|Windows memilih otomatis. Codec aktif tidak terbaca.
+K歌模式|Karaoke|Karaoke
+正在匹配同步歌词…|Finding synced lyrics…|Mencari lirik tersinkron…
+未找到同步歌词，可导入 LRC|No sync match. Load an LRC file.|Lirik tidak ditemukan. Muat file LRC.
+歌词获取失败，请重开自动歌词或导入 LRC|Lookup failed. Toggle Auto lyrics to retry or load LRC.|Pencarian gagal. Aktifkan ulang lirik otomatis atau muat LRC.
+开启自动歌词或导入 LRC|Enable Auto lyrics or load LRC|Aktifkan lirik otomatis atau muat LRC
+等待播放器提供歌曲信息|Waiting for track information|Menunggu informasi lagu
+间奏|Instrumental|Interlude
+无线硬件|Wireless hardware|Perangkat nirkabel
+已启动|Started|Aktif
+未启动|Not started|Tidak aktif
+新设备|New|Baru
+已安装|Installed|Terpasang
+在线获取|Get online|Unduh
+应用|Apply|Terapkan
+使用中|Active|Aktif
+安装|Install|Pasang
+付费驱动，提供试用|Paid driver with trial|Driver berbayar dengan uji coba
+实验驱动，仅测试签名|Experimental, test-signed only|Eksperimental, tanda tangan uji
+免费辅助工具，不提供 LDAC|Free tools · No LDAC codec|Alat gratis · Tanpa codec LDAC
+通过 WinGet 安装，可能需要系统确认。|Installs via WinGet. Windows may ask for confirmation.|Dipasang via WinGet. Windows mungkin meminta konfirmasi.
+通话后恢复耳机立体声|Restore stereo after calls|Pulihkan stereo setelah panggilan
+用电脑接收手机蓝牙音频|Receive phone audio on PC|Terima audio ponsel di PC
+切换只影响这副耳机，播放会暂时中断。第三方驱动需另行授权。|Switching interrupts audio on this headset. Third-party licensing is separate.|Audio headset ini akan terputus sebentar. Lisensi pihak ketiga terpisah.
+正在处理，请稍候…|Working, please wait…|Sedang diproses…
+已切换，请重新连接耳机。|Driver changed. Reconnect the headset.|Driver diubah. Sambungkan kembali headset.
+需要重启才能生效。|Restart required to finish.|Mulai ulang untuk menyelesaikan.
+未确认切换，请刷新或使用驱动设置。|Switch unconfirmed. Refresh or open driver settings.|Perubahan belum dikonfirmasi. Segarkan atau buka pengaturan driver.
+安装未完成，请查看 GitHub。|Install incomplete. See GitHub.|Pemasangan belum selesai. Lihat GitHub.

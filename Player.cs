@@ -24,7 +24,7 @@ public partial class Aura
     long activity;
     void Controls(bool show)
     {
-        var visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        var visibility = show ? Visibility.Visible : Visibility.Hidden;
         if (PlayerHeader.Visibility == visibility) return;
         PlayerHeader.Visibility = PlayerControls.Visibility = visibility;
         Scene.Cursor = show ? Cursors.Hand : Cursors.None;
@@ -46,6 +46,7 @@ public partial class Aura
         Closed += (_, _) => { CancelLookup(); StopBands(); StopAudio(); };
         PreviewKeyDown += (_, e) =>
         {
+            if(e.Key==Key.K && !e.IsRepeat && Player.IsVisible){ ToggleKaraoke(null,null);e.Handled=true; }
             if (e.Key == Key.Escape)
             {
                 if (DriverPanel.IsVisible) CloseDrivers(null,null);
@@ -86,7 +87,7 @@ public partial class Aura
             if (session != null)
             {
                 var timeline = session.GetTimelineProperties();
-                seconds = timeline.Position.TotalSeconds;
+                playRate=info.PlaybackRate??1; seconds = timeline.Position.TotalSeconds;
                 double age = (DateTimeOffset.Now - timeline.LastUpdatedTime).TotalSeconds;
                 if (playing && age >= 0 && age < 43200) seconds += age * (info.PlaybackRate ?? 1);
                 clockStamp = Environment.TickCount64;
@@ -95,6 +96,7 @@ public partial class Aura
         }
         catch
         {
+            if(manual || lyrics.Count>0)return;
             ResetLyrics(); session = null; TrackName.Text = MiniSong.Text = T("暂无播放信息"); Artist.Text = T("系统媒体会话");
             Prev.IsEnabled = NextTrack.IsEnabled = Play.IsEnabled = false;
         }
@@ -155,22 +157,50 @@ public partial class Aura
         else for (int i = 0; i < 64; i++) Scene.Data[i] = peaks[i % 48];
         if (SystemParameters.ClientAreaAnimation) Scene.Advance(Math.Min(.09, (now - frameTime) / 1000d));
         frameTime = now;
-        if (lyrics.Count != 0 && session != null)
-        {
-            double pos = seconds + (playing ? (now - clockStamp) / 1000d : 0);
-            int n = lyrics.FindLastIndex(l => l.time <= pos);
-            Lyric.Text = n>=0 ? lyrics[n].text : "";
-            Following.Text = n>=0 && n+1<lyrics.Count ? lyrics[n+1].text : "";
+        ShowLyrics(seconds + (playing ? (now-clockStamp)/1000d*playRate : 0));
+    }
+    double playRate=1;
+    bool singing;
+    void ToggleKaraoke(object sender,RoutedEventArgs args)
+    {
+        singing=!singing;
+        SingPanel.Visibility=singing?Visibility.Visible:Visibility.Collapsed;
+        LyricStrip.Visibility=singing?Visibility.Collapsed:Visibility.Visible;
+        KButton.Background=singing?Brushes.Gold:new SolidColorBrush(Color.FromRgb(41,41,45));
+        KButton.Foreground=singing?Brushes.Black:Brushes.White;
+        activity=Environment.TickCount64;
+        Controls(true);
+    }
+    void ShowLyrics(double pos)
+    {
+        if(lyrics.Count==0){
+            string msg=AutoLrc.IsChecked!=true?T("开启自动歌词或导入 LRC"):
+                lookupState.Length>0?lookupState:T("等待播放器提供歌曲信息");
+            if(!singing){if(!manual && lookupState.Length>0)Lyric.Text=msg;return;}
+            SingPrev.Text=SingNext.Text="";SingLine.Text=msg;SingTime.Width=0;return;
         }
+        int n=lyrics.FindLastIndex(l=>l.time<=pos);
+        string line=n>=0?lyrics[n].text:"",next=n+1<lyrics.Count?lyrics[n+1].text:"";
+        if(!singing){Lyric.Text=line;Following.Text=next;return;}
+        SingPrev.Text=n>0?lyrics[n-1].text:"";
+        SingNext.Text=next;
+        string active=line.Length==0?"♪  "+T("间奏"):line;
+        if(active!=SingLine.Text){
+            SingLine.Text=active;
+            SingLine.FontSize=active.Length>76?26:active.Length>42?34:42;
+            if(SystemParameters.ClientAreaAnimation)SingLine.BeginAnimation(OpacityProperty,new System.Windows.Media.Animation.DoubleAnimation(.55,1,TimeSpan.FromMilliseconds(160)));
+        }
+        double start=n<0?0:lyrics[n].time;
+        SingTime.Width=n+1<lyrics.Count ? 200*Math.Clamp((pos-start)/Math.Max(.01,lyrics[n+1].time-start),0,1):0;
     }
     void OpenPlayer(object sender, RoutedEventArgs e)
     {
-        if (busy) return; Player.Visibility = Visibility.Visible; MainPane.Visibility = Side.Visibility = Visibility.Hidden;
-        StartBands(); ReadSong(); ModeText.Text = T(new[] { "频谱", "流光", "气泡", "光环", "钢琴" }[Scene.Mode]);
+        if (busy) return; activity=Environment.TickCount64; Player.Visibility = Visibility.Visible; MainPane.Visibility = Side.Visibility = Visibility.Hidden;
+        ticker.Interval=TimeSpan.FromMilliseconds(16); StartBands(); ReadSong(); ModeText.Text = T(new[] { "频谱", "流光", "气泡", "光环", "钢琴" }[Scene.Mode]);
     }
     void Back(object sender, RoutedEventArgs e)
     {
-        if (fullscreen) Full(null, null); CancelLookup(); StopBands(); Player.Visibility = Visibility.Collapsed; MainPane.Visibility = Side.Visibility = Visibility.Visible;
+        ticker.Interval=TimeSpan.FromMilliseconds(22); if (fullscreen) Full(null, null); CancelLookup(); StopBands(); Player.Visibility = Visibility.Collapsed; MainPane.Visibility = Side.Visibility = Visibility.Visible;
     }
     void Cycle(object sender, RoutedEventArgs e)
     {

@@ -10,6 +10,8 @@ internal static class Checks
             AudioBackend.Resolve("EzA2dp")!=Backend.Unknown || AudioBackend.Resolve(null)!=Backend.Unknown ||
             AudioBackend.Writable(Backend.Windows,2) || AudioBackend.Writable(Backend.Alternative,2) ||
             !AudioBackend.Writable(Backend.Alternative,4))throw new Exception("Backend isolation");
+        if(DriverBinding.Apply("bad","Windows")!=1 || DriverBinding.Apply("bad","Unexpected")!=1)
+            throw new Exception("Invalid driver request");
         foreach(var (current,status) in new[]{
             (new Transport(2,160,true),StreamState.Ready),
             (new Transport(2,0,true),StreamState.Waiting),
