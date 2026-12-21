@@ -34,9 +34,10 @@ public partial class Aura
 
     void DrawWave()
     {
-        Art.Children.Clear();
+        Art.Children.Clear(); spinModel = -1; spinPos = 6; Array.Clear(frames);
         if (id == "") return;
         var image = Picture(TypeOf(id, TitleText.Text), ColorOf(id), 210);
+        if (ColorOf(id) == 0) { spinModel = TypeOf(id, TitleText.Text); frames[6] = (BitmapImage)((Image)image).Source; }
         image.Effect = new System.Windows.Media.Effects.DropShadowEffect { Opacity = .17, BlurRadius = 12, ShadowDepth = 7 };
         Canvas.SetTop(image, 5); Canvas.SetLeft(image, 17); Art.Children.Add(image);
         if (SystemParameters.ClientAreaAnimation) Art.BeginAnimation(OpacityProperty, new DoubleAnimation(.25, 1, TimeSpan.FromMilliseconds(240)));
@@ -57,7 +58,7 @@ public partial class Aura
             var box = new StackPanel();
             box.Children.Add(Picture(n, shade, 74));
             box.Children.Add(new TextBlock { FontSize = 12, Text = types[n], HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 4, 0, 0) });
-            var b = new Button { Content = box, Padding = new Thickness(4, 8, 4, 8), Margin = new Thickness(4), Foreground = Paint(n == shape ? "#086F43" : "#44505A"), Background = Paint(n == shape ? "#D8F6E6" : "#F2F5F6") };
+            var b = new Button { Content = box, Padding = new Thickness(4, 8, 4, 8), Margin = new Thickness(4), Foreground = Paint(n == shape ? "#17171A" : "#E8E8EB"), Background = Paint(n == shape ? "#FED94B" : "#37373C") };
             b.Click += (_, _) => { shape = n; RenderPicker(); }; Models.Children.Add(b);
         }
         for (int i = 0; i < colors.Length; i++)
@@ -84,4 +85,5 @@ public partial class Aura
         catch (Exception) { Footer.Text = T("无法保存设备类型。"); }
     }
 }
+
 

@@ -31,8 +31,8 @@ public partial class Aura : Window
     {
         if (args.Contains("--self-test")) { try { Checks.Run(); } catch (Exception ex) { File.WriteAllText("test-error.txt", ex.ToString()); Environment.ExitCode = 1; } return; }
         bool preview = args.Contains("--preview");
-        using var mutex = new Mutex(true, @"Local\ECSound.Control.v3", out bool first);
-        using var signal = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\ECSound.Show.v3");
+        using var mutex = new Mutex(true, @"Local\EZSound.Control.v3", out bool first);
+        using var signal = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\EZSound.Show.v3");
         if (!first && !preview) { signal.Set(); return; }
         var app = new Application();
         var w = new Aura();
@@ -40,6 +40,23 @@ public partial class Aura : Window
         {
             w.ContentRendered += async (_, _) =>
             {
+                if (args.Contains("--panel")) w.ToggleTheme(null, null);
+                if (args.Contains("--menu")) w.OpenLanguages(w.LanguageButton, null);
+                if (args.Contains("--radio")) w.RadioDetails(null, null);
+                if (args.Contains("--player"))
+                {
+                    if (args.Contains("--testfull"))
+                    {
+                        w.Full(null, null);
+                        await System.Threading.Tasks.Task.Delay(250);
+                        if (!w.fullscreen || w.ActualWidth < 1000) throw new Exception("Fullscreen");
+                        w.Full(null, null);
+                    }
+                    w.OpenPlayer(null, null);
+                    for (int i = 0; i < args.Count(a => a == "--cycle"); i++) w.Cycle(null, null);
+                    await System.Threading.Tasks.Task.Delay(1600);
+                    File.WriteAllText("player-test.txt", $"media={w.session != null} controls={w.Play.IsEnabled} spectrum={w.bands?.failed == false} max={w.Scene.Data.Max()}");
+                }
                 if (args.Contains("--editor"))
                 {
                     w.ChooseKind(null, null);
@@ -54,6 +71,13 @@ public partial class Aura : Window
                             if (w.TypeOf("test-model", model) != expected) throw new Exception("Model matching: " + model);
                         }
                         for (int m = 0; m < shapes.Length; m++) for (int c = 0; c < colors.Length; c++) Picture(m, c, 40);
+                        var lrc = ParseLrc(new[] { "[offset:50]", "[00:02.50][00:04.123]sample" });
+                        if (lrc.Count != 2 || Math.Abs(lrc[1].time - 4.073) > .001) throw new Exception("LRC sync");
+                        for (int m = 0; m < shapes.Length; m++) for (int i = 0; i <= 12; i++)
+                        {
+                            using var source = typeof(Aura).Assembly.GetManifestResourceStream($"AuraAudio.Spin.{shapes[m]}-{i:D2}.png");
+                            if (source == null) throw new Exception("Missing orbit frame");
+                        }
                         int matches = 0; int count = w.Devices.Children.Count;
                         foreach (Button tile in w.Devices.Children.Cast<Button>().ToArray())
                         {
@@ -99,6 +123,27 @@ public partial class Aura : Window
                         File.AppendAllText("meter.txt", $"{(w.meter != null)} {w.level}\n");
                     }
                 }
+                if (args.Contains("--cinema"))
+                {
+                    w.OpenPlayer(null, null); w.Full(null, null); await System.Threading.Tasks.Task.Delay(3200);
+                }
+                if (args.Contains("--showcase"))
+                {
+                    w.OpenPlayer(null, null);
+                    await System.Threading.Tasks.Task.Delay(1100);
+                    for (int q = 0; q < 5; q++)
+                    {
+                        for (int j = 0; j < 19; j++)
+                        {
+                            await System.Threading.Tasks.Task.Delay(65);
+                            var snap = new RenderTargetBitmap(1050, 718, 96, 96, PixelFormats.Pbgra32);
+                            snap.Render(w.Shell); var png = new PngBitmapEncoder(); png.Frames.Add(BitmapFrame.Create(snap));
+                            using var file = File.Create($"scene{q * 19 + j:D2}.png"); png.Save(file);
+                        }
+                        w.Cycle(null, null);
+                    }
+                    w.Back(null, null);
+                }
                 if (args.Contains("--motion")) w.Progress(T("正在切换，请稍等"), T("正在重新连接  ·  ") + w.TitleText.Text); bool capture = args.Contains("--wave"); bool motion = args.Contains("--motion") || capture; await System.Threading.Tasks.Task.Delay(motion ? 35 : 350);
                 for (int frame = 0; frame < (capture ? 36 : motion ? 17 : 1); frame++)
                 {
@@ -123,7 +168,7 @@ public partial class Aura : Window
     }
     public Aura()
     {
-        InitializeComponent(); InitMeter(); InitLanguage();
+        InitializeComponent(); InitMeter(); InitLanguage(); InitTheme(); InitPlayer(); LoadRadio();
         Start.IsChecked = Registry.GetValue(@"HKEY_CURRENT_USER\" + Run, "AuraAudio", null) != null;
         Advanced.IsEnabled = File.Exists(Driver);
         Refresh(null, null);
@@ -135,15 +180,15 @@ public partial class Aura : Window
     void SetupTray()
     {
         var menu = new Forms.ContextMenuStrip();
-        menu.Items.Add(T("打开 EC Sound"), null, (_, _) => Reveal());
+        menu.Items.Add(T("打开 EZ Sound"), null, (_, _) => Reveal());
         menu.Items.Add(T("蓝牙设备管理"), null, (_, _) => Bluetooth(null, null));
         menu.Items.Add(T("退出"), null, (_, _) => { quit = true; Application.Current.Shutdown(); });
-        tray = new Forms.NotifyIcon { Icon = System.Drawing.Icon.ExtractAssociatedIcon(Environment.ProcessPath), Text = "EC Sound", ContextMenuStrip = menu, Visible = true };
+        tray = new Forms.NotifyIcon { Icon = System.Drawing.Icon.ExtractAssociatedIcon(Environment.ProcessPath), Text = "EZ Sound", ContextMenuStrip = menu, Visible = true };
         tray.MouseClick += (_, e) => { if (e.Button == Forms.MouseButtons.Left) Reveal(); };
         Application.Current.Exit += (_, _) => tray.Dispose();
     }
-    static SolidColorBrush Paint(string s) => new((Color)ColorConverter.ConvertFromString(s));
-    static Button Tile(string label, bool active) => new() { Content = label, Background = Paint(active ? "#FFFFFF" : "#E9EDEC"), Foreground = Paint(active ? "#13754A" : "#344361"), Padding = new Thickness(13, 12, 13, 12), Margin = new Thickness(0, 0, 6, 5) };
+    static SolidColorBrush Paint(string s) => new((Color)ColorConverter.ConvertFromString(Shade(s)));
+    static Button Tile(string label, bool active) => new() { Content = label, Background = Paint(active ? "#353432" : "#1A1A1D"), Foreground = Paint(active ? "#FFDB40" : "#E1E1E6"), Padding = new Thickness(13, 12, 13, 12), Margin = new Thickness(0, 0, 6, 5) };
     void Refresh(object sender, RoutedEventArgs args)
     {
         if (busy) return; Hz.Children.Clear(); radio = Radio.Scan(); Devices.Children.Clear(); Choices.Children.Clear();
@@ -181,11 +226,11 @@ public partial class Aura : Window
             b.HorizontalContentAlignment = HorizontalAlignment.Stretch;
             var row = new DockPanel();
             var glyph = Picture(TypeOf(key, label), ColorOf(key), 39);
-            var icon = new Border { Width = 42, Height = 42, Background = Paint(key == id ? "#DCF7E7" : "#F9FBFA"), CornerRadius = new CornerRadius(12), Child = glyph, Margin = new Thickness(0, 0, 10, 0) };
+            var icon = new Border { Width = 42, Height = 42, Background = Paint(key == id ? "#FBDC5C" : "#C2C2C5"), CornerRadius = new CornerRadius(12), Child = glyph, Margin = new Thickness(0, 0, 10, 0) };
             row.Children.Add(icon);
             var lines = new StackPanel();
             lines.Children.Add(new TextBlock { Text = label, TextTrimming = TextTrimming.CharacterEllipsis, FontWeight = FontWeights.SemiBold });
-            lines.Children.Add(new TextBlock { Text = Category(TypeOf(key, label)) + "  ·  " + Link(key), FontSize = 12, Margin = new Thickness(0, 4, 0, 0), Foreground = Paint(radio.GetValueOrDefault(key).connected ? "#12824B" : "#586864") });
+            lines.Children.Add(new TextBlock { Text = Category(TypeOf(key, label)) + "  ·  " + Link(key), FontSize = 12, Margin = new Thickness(0, 4, 0, 0), Foreground = Paint(radio.GetValueOrDefault(key).connected ? "#FFD83D" : "#B6B6BB") });
             row.Children.Add(lines); b.Content = row; b.ToolTip = label;
             b.Click += (_, _) => { id = key; Refresh(null, null); }; Devices.Children.Add(b);
         }
@@ -234,11 +279,11 @@ public partial class Aura : Window
         foreach (Button b in Choices.Children)
         {
             bool on = (int)b.Tag == pending;
-            b.Background = Paint(on ? "#D9F6E4" : "#F0F3F8"); b.Foreground = Paint(on ? "#0D7541" : "#435169");
+            b.Background = Paint(on ? "#FFD73D" : "#303034"); b.Foreground = Paint(on ? "#151516" : "#DDDEE3");
         }
         foreach (var b in Hz.Children.OfType<Button>())
         {
-            b.Background = Paint((int)b.Tag == hz ? "#D9F6E4" : "#F0F3F8"); b.Foreground = Paint((int)b.Tag == hz ? "#0D7541" : "#435169");
+            b.Background = Paint((int)b.Tag == hz ? "#FFD73D" : "#303034"); b.Foreground = Paint((int)b.Tag == hz ? "#151516" : "#DDDEE3");
         }
         Save.IsEnabled = pending != original || (pending == 4 && hz != oldHz);
         Reconnect.Content = Save.IsEnabled ? T("保存并连接") : radio.GetValueOrDefault(id).connected ? T("立即重连") : T("立即连接");
@@ -343,3 +388,4 @@ public partial class Aura : Window
     string Category(int n) => types[n switch { 6 or 7 or 8 or 12 => 0, 9 or 13 => 4, 10 or 11 => 1, 14 => 2, _ => n }];
     string Link(string key) => !radio.TryGetValue(key, out var r) ? T("状态未知") : r.connected ? T("已连接") : T("未连接");
 }
+

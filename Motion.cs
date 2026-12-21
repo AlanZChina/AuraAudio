@@ -25,7 +25,7 @@ public partial class Aura
         Width = 1050 * scale; Height = 718 * scale;
         for (int i = 0; i < bars.Length; i++)
         {
-            var bar = new Rectangle { Width = 3.4, Height = 3, RadiusX = 1.7, RadiusY = 1.7, Margin = new Thickness(1.65, 0, 1.65, 0), Fill = Paint("#108655"), Opacity = .35, VerticalAlignment = VerticalAlignment.Center };
+            var bar = new Rectangle { Width = 3.4, Height = 3, RadiusX = 1.7, RadiusY = 1.7, Margin = new Thickness(1.65, 0, 1.65, 0), Fill = Paint("#FFD739"), Opacity = .35, VerticalAlignment = VerticalAlignment.Center };
             bars[i] = bar; Wave.Children.Add(bar);
         }
         ticker.Tick += (_, _) => Pulse();
@@ -40,7 +40,7 @@ public partial class Aura
     }
     void Pulse()
     {
-        float v = 0;
+        PlayerTick(); SpinTick(); float v = 0;
         try { if (meter != null && meter.GetPeakValue(out v) < 0) meter = null; } catch (Exception) { meter = null; }
         level = Math.Max(v, level * .81);
         if (!SystemParameters.ClientAreaAnimation) return;
@@ -56,7 +56,7 @@ public partial class Aura
     }
     void Drag(object sender, MouseButtonEventArgs e)
     {
-        if (e.ChangedButton == MouseButton.Left && e.LeftButton == MouseButtonState.Pressed) DragMove();
+        if (!fullscreen && e.ChangedButton == MouseButton.Left && e.LeftButton == MouseButtonState.Pressed) DragMove();
     }
     void Minimize(object s, RoutedEventArgs e) => WindowState = WindowState.Minimized;
     void ToTray(object s, RoutedEventArgs e) => Hide();

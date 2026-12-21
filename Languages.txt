@@ -1,7 +1,7 @@
 其他|Other|Lainnya
 正在切换，请稍等|Switching audio…|Mengalihkan audio…
 正在重新连接  ·  |Reconnecting  ·  |Menyambungkan ulang  ·  
-打开 EC Sound|Open EC Sound|Buka EC Sound
+打开 EZ Sound|Open EZ Sound|Buka EZ Sound
 蓝牙设备管理|Bluetooth settings|Pengaturan Bluetooth
 退出|Quit|Keluar
 没有已连接的设备|No devices connected|Belum terhubung
@@ -10,7 +10,7 @@
 立即重连|Reconnect|Hubungkan ulang
 立即连接|Connect|Hubungkan
 选择编码并保存，重新连接设备后生效。|Save your codec, then reconnect to apply.|Simpan codec, lalu sambungkan ulang.
-关闭窗口后保留在托盘  ·  右键托盘图标可退出|Closing keeps EC Sound in the tray. Right-click its icon to quit.|EC Sound tetap aktif di baki sistem. Klik kanan ikon untuk keluar.
+关闭窗口后保留在托盘  ·  右键托盘图标可退出|Closing keeps EZ Sound in the tray. Right-click its icon to quit.|EZ Sound tetap aktif di baki sistem. Klik kanan ikon untuk keluar.
 请前往蓝牙设置连接设备|Connect in Bluetooth settings|Hubungkan di pengaturan Bluetooth
   ·  Windows 蓝牙音频|  ·  Windows audio|  ·  Audio Windows
 请检查连接，或关闭仅显示已连接。|Check Bluetooth or turn off the filter.|Periksa Bluetooth atau matikan filter.
@@ -75,3 +75,29 @@
 取消|Cancel|Batal
 完成|Done|Selesai
 通用音频|Audio|Audio
+正在播放|Now playing|Sedang diputar
+暂无播放信息|No track information|Tidak ada info lagu
+系统媒体会话|Windows media session|Media Windows
+播放器未响应|Player did not respond|Pemutar tidak merespons
+歌词已载入|Lyrics loaded|Lirik dimuat
+请选择带时间戳的 LRC|Select a timed LRC file|Pilih berkas LRC bertanda waktu
+退出全屏|Exit full screen|Keluar layar penuh
+全屏|Full screen|Layar penuh
+频谱|Spectrum|Spektrum
+流光|Ribbon|Pita
+气泡|Bubbles|Gelembung
+光环|Orbit|Orbit
+导入歌词|Load lyrics|Muat lirik
+切换动效|Change effect|Ganti efek
+蓝牙硬件|Bluetooth hardware|Perangkat Bluetooth
+未识别适配器|Unknown adapter|Adaptor tak dikenal
+未报告编码能力|Codec support not reported|Codec tidak diketahui
+适配器驱动版本|Adapter driver version|Versi driver adaptor
+控制器版本|Controller version|Versi pengontrol
+音频设备与编码|Device and codecs|Perangkat dan codec
+蓝牙版本描述控制器协议。编码取决于耳机、系统、驱动和授权。独立 USB 发射器可能不报告这些参数。|The Bluetooth version is for the controller. Codecs depend on the headset, OS, driver and license. USB transmitters may not report details.|Versi Bluetooth milik pengontrol. Codec bergantung pada headset, sistem, driver dan lisensi. Pemancar USB mungkin tidak melaporkan detail.
+蓝牙音质设置|Bluetooth audio|Audio Bluetooth
+钢琴|Piano|Piano
+白天|Light|Terang
+夜间|Dark|Gelap
+外观模式|Theme|Tema

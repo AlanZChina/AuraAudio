@@ -25,22 +25,33 @@ public partial class Aura
         if (choice == "auto") choice = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
         column = choice == "zh" ? 0 : choice == "id" ? 2 : 1;
         foreach (var (key, row) in translation) Resources[key] = row[column];
-        SystemOption.Content = T("跟随系统");
+        SystemOption.Content = T("跟随系统"); ThemeLabel();
         if (tray != null)
         {
             var items = tray.ContextMenuStrip.Items;
-            items[0].Text = T("打开 EC Sound"); items[1].Text = T("蓝牙设备管理"); items[2].Text = T("退出");
+            items[0].Text = T("打开 EZ Sound"); items[1].Text = T("蓝牙设备管理"); items[2].Text = T("退出");
         }
     }
     void OpenLanguages(object sender, RoutedEventArgs args)
     {
-        var menu = new ContextMenu { PlacementTarget = (Button)sender, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom, Background = System.Windows.Media.Brushes.White, Padding = new Thickness(6), BorderThickness = new Thickness(0) };
+        if (LangPopup.IsVisible) { LangPopup.Visibility = Visibility.Collapsed; return; }
+        LangList.Children.Clear(); LangPopup.Margin = new Thickness(0, 68, 116, 0);
         for (int i = 0; i < locales.Length; i++)
         {
-            int pick = i; var option = new MenuItem { Header = ((ComboBoxItem)Languages.Items[i]).Content, IsChecked = i == Languages.SelectedIndex, Padding = new Thickness(10, 6, 12, 6) };
-            option.Click += (_, _) => Languages.SelectedIndex = pick; menu.Items.Add(option);
+            int pick = i; bool active = i == Languages.SelectedIndex;
+            var option = new Button
+            {
+                Content = (active ? "✓    " : "      ") + ((ComboBoxItem)Languages.Items[i]).Content,
+                HorizontalContentAlignment = HorizontalAlignment.Left,
+                Background = Paint(active ? "#413A20" : "#2A2A2E"),
+                Foreground = Paint(active ? "#FFDA41" : "#F8F8F8"),
+                Margin = new Thickness(0, 1, 0, 1)
+            };
+            option.Click += (_, _) => { LangPopup.Visibility = Visibility.Collapsed; Languages.SelectedIndex = pick; ReadSong(); LoadRadio(); };
+            LangList.Children.Add(option);
         }
-        menu.IsOpen = true;
+        LangPopup.Visibility = Visibility.Visible;
+        if (SystemParameters.ClientAreaAnimation) LangPopup.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(.25, 1, TimeSpan.FromMilliseconds(150)));
     }
     void InitLanguage()
     {
@@ -63,4 +74,5 @@ public partial class Aura
         };
     }
 }
+
 

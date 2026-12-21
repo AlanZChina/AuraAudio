@@ -128,8 +128,21 @@ def render(i,cols):
   for m in [surface,shell]:
    rgb=palette[c] if c else ((.022,.025,.032) if i in (6,7,8,9,4,13) else (.61,.654,.698))
    m.node_tree.nodes.get('Principled BSDF').inputs['Base Color'].default_value=(*(v*(.67 if m==surface else 1) for v in rgb),1)
-  sc.render.filepath=os.path.abspath('Icons/%s-%d.png'%(names[i],c))
-  b.ops.render.render(write_still=True)
+  if turn:
+   from mathutils import Matrix
+   sc.render.resolution_x=sc.render.resolution_y=320
+   sc.cycles.samples=10
+   pivot=cam.matrix_world.to_quaternion()@Vector(((hi[0]+lo[0])/2,(hi[1]+lo[1])/2,0))
+   b.context.view_layer.update()
+   base=cam.matrix_world.copy()
+   for j in range(-6,7):
+    yaw=j*(.032 if i in (10,11,1,2,14) else .055)
+    cam.matrix_world=Matrix.Translation(pivot)@Matrix.Rotation(yaw,4,'Z')@Matrix.Translation(-pivot)@base
+    sc.render.filepath=os.path.abspath('Spin/%s-%02d.png'%(names[i],j+6))
+    b.ops.render.render(write_still=True)
+  else:
+   sc.render.filepath=os.path.abspath('Icons/%s-%d.png'%(names[i],c))
+   b.ops.render.render(write_still=True)
 def hooks():
  for s in (-1,1):
   p=group((s*.61,0,0),(.06,-s*.17,.22*s))
@@ -307,7 +320,7 @@ def d32():
  for s in [-1,1]:box(None,(s*1.04,0,-.728),(.31,.73,.125),.033,rubber)
 
 for x in sys.argv[sys.argv.index('--')+1:]:
- i,c=x.split(':');render(int(i),range(8) if c=='all' else map(int,c))
+ i,c=x.split(':');turn=c=='spin';c='0' if turn else c;render(int(i),range(8) if c=='all' else map(int,c))
 
 
 

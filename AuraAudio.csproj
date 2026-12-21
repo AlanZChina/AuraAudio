@@ -1,16 +1,17 @@
 <Project Sdk="Microsoft.NET.Sdk">
 <PropertyGroup>
-<AssemblyName>ECSound</AssemblyName><RootNamespace>AuraAudio</RootNamespace><OutputType>WinExe</OutputType>
-<TargetFramework>net10.0-windows</TargetFramework>
+<AssemblyName>EZSound</AssemblyName><RootNamespace>AuraAudio</RootNamespace><OutputType>WinExe</OutputType>
+<TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
 <UseWPF>true</UseWPF><UseWindowsForms>true</UseWindowsForms>
 <RuntimeIdentifier>win-x64</RuntimeIdentifier>
 <SelfContained>true</SelfContained><PublishSingleFile>true</PublishSingleFile>
 <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
 <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
 <ApplicationIcon>Aura.ico</ApplicationIcon>
-<DebugType>none</DebugType><DebugSymbols>false</DebugSymbols><Company>ECT</Company><Product>EC Sound</Product><Version>0.3.0</Version>
+<DebugType>none</DebugType><DebugSymbols>false</DebugSymbols><Company>EZTECH</Company><Product>EZ Sound</Product><Version>0.4.0</Version>
 </PropertyGroup>
-<ItemGroup><Resource Include="Aura.ico"/><EmbeddedResource Include="Icons/*.png"/><EmbeddedResource Include="Languages.txt"/><EmbeddedResource Include="ThirdParty.txt"/></ItemGroup></Project>
+<ItemGroup><PackageReference Include="NAudio.Core" Version="2.2.1"/><Resource Include="Aura.ico"/><EmbeddedResource Include="Icons/*.png"/><EmbeddedResource Include="Spin/*.png"/><EmbeddedResource Include="Languages.txt"/><EmbeddedResource Include="ThirdParty.txt"/></ItemGroup></Project>
+
 
 
 
