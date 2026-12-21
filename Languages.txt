@@ -49,7 +49,6 @@
 正在重新连接|Reconnecting…|Menyambungkan ulang…
 正在连接|Connecting…|Menyambungkan…
   ·  请保持设备开启|  ·  Keep the device on|  ·  Biarkan perangkat menyala
-音频端点已连接，播放音乐确认实际编码。|Connected. Play music to check the codec.|Terhubung. Putar musik untuk memeriksa codec.
 连接超时，请确认设备已开机或用系统设置连接。|Timed out. Check power or connect in Settings.|Waktu habis. Periksa daya atau buka Pengaturan.
 系统未完成连接，请打开左侧蓝牙设置。|Connection failed. Open Bluetooth settings.|Gagal terhubung. Buka pengaturan Bluetooth.
 仅显示已连接|Connected only|Hanya terhubung
@@ -126,3 +125,26 @@
 原声试听中|Original playing|Suara asli
 音效试听中|EQ playing|EQ aktif
 点击试听文件，切换对比原声。仅处理本地试听，使用默认输出，不影响其他应用。|Play a file and toggle Bypass EQ to compare. Only the preview on the default output is affected.|Putar berkas dan alihkan Lewati EQ. Hanya pratinjau di keluaran default yang berubah.
+测试声音|Test audio|Tes audio
+正在验证音频流|Checking audio stream|Memeriksa aliran audio
+请在驱动设置中确认 AAC 授权及编码。|Check AAC licensing and selection in Driver settings.|Periksa lisensi dan pilihan AAC di Driver.
+等待编码服务应用设置。|Waiting for the encoder service.|Menunggu layanan enkoder.
+系统自动|Automatic|Otomatis
+默认输出|Default output|Keluaran utama
+其他输出|Other output|Keluaran lain
+未检测到音频|No signal|Tanpa sinyal
+检测到音频|Signal detected|Ada sinyal
+Windows 自动协商编码，可测试此耳机。|Windows negotiates the codec. Test this headset directly.|Windows memilih codec. Uji headset ini.
+未识别驱动，仅检测输出。|Unknown driver. Output checks only.|Driver tidak dikenal. Hanya tes audio.
+未检测到编码服务的数据。|No recent encoder status.|Status enkoder belum tersedia.
+已连接，当前默认输出是其他设备。|Connected. Windows is using another output.|Terhubung. Keluaran utama berbeda.
+已连接，尚未检测到音频。|Connected. No audio detected yet.|Terhubung. Belum ada sinyal.
+编码与偏好不符，请检查驱动设置。|Active codec differs. Check driver settings.|Codec berbeda. Periksa driver.
+驱动报告错误，请检查驱动设置。|Driver error. Check driver settings.|Kesalahan driver. Periksa pengaturan.
+已连接，尚未确认编码。|Connected. Codec not confirmed.|Terhubung. Codec belum dikonfirmasi.
+正在播放轻声测试音|Playing a soft test tone|Memutar nada uji
+测试音已发送，请确认耳机是否有声。|Test tone sent. Check your headphones.|Nada dikirim. Periksa suara di headset.
+测试音发送失败，请检查耳机连接。|Test failed. Check your connection.|Tes gagal. Periksa koneksi.
+检测到编码流|Encoded stream detected|Aliran codec terdeteksi
+保存后编码服务会重新协商。|The service renegotiates after saving.|Layanan akan menyambungkan ulang setelah disimpan.
+AAC 请在驱动设置中启用。|Enable AAC in Driver settings.|Aktifkan AAC di pengaturan driver.

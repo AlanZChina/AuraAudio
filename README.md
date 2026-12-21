@@ -7,6 +7,14 @@ Windows 11 x64 · 简体中文 / English / Bahasa Indonesia · 免费开源 / Fr
 
 <img src="Icons/xm5-0.png" width="130" alt="Headphones"> <img src="Icons/pro-0.png" width="130" alt="In-ear"> <img src="Icons/wf5-0.png" width="130" alt="Buds"> <img src="Icons/hooks-4.png" width="130" alt="Ear hooks"> <img src="Icons/d32-0.png" width="130" alt="Speaker">
 
+## Audio backends · 0.6
+
+- Windows 自带 A2DP 自动协商编码。可查看默认输出、检测信号和向选中的耳机发送半秒轻声测试音。应用无法从系统确认实际编码时显示横线。不会更改默认输出。
+- 使用 Alternative A2DP 时，AAC 由驱动设置管理。EZ Sound 不再直接写入此驱动的 AAC 偏好。重连后分开检查端点、驱动编码、码率和电平。电脑端有信号仍需本人确认耳机有声。
+- [独立驱动研发与测试](Lab/README.md) 仅供离线研究。安装本应用不会替换任何驱动。
+
+Windows selects codecs automatically with its inbox driver. Test audio sends a short, quiet tone only to the selected endpoint. Signal detection cannot prove the headphones produced sound. Use the official driver settings for Alternative A2DP AAC. The experimental driver is excluded from all app packages.
+
 ## Windows Bluetooth audio
 
 EZ Sound is a free Windows audio control app, not a driver or codec license. Open Bluetooth hardware to see the controller version, driver version and codec information when available. A Bluetooth version alone does not determine codec support. Click Now Playing to control the Windows media session and load a local timed LRC file. Effects use short in-memory WASAPI output samples. Audio stays in memory. Auto lyrics is on by default in the music view. It sends the track title and artist to [LRCLIB](https://lrclib.net/docs). Turn it off in the player for local LRC only. Sound settings adjusts device volume. The five-band EQ applies to local file previews on the default output and can export Equalizer APO settings. Use F11 or Esc to switch full screen. A player must publish metadata and commands to Windows.
@@ -32,7 +40,7 @@ The app is free. Codec controls require a separate [Alternative A2DP Driver](htt
 - MSI 安装到当前用户目录，在桌面或开始菜单打开。登录后默认在托盘启动，可在左下角关闭。便携版直接运行，开启自启后请保留原路径。
 - 左侧列出已配对的经典蓝牙 A2DP 输出设备。首次配对使用 Windows 设置。选中设备后点击立即连接或立即重连，只操作目标立体声音频端点。重连会打断当前音频，不会切换系统默认输出。若失败请使用系统蓝牙设置。窗口打开时约每三秒检查连接状态，新增设备可点刷新。
 - 打开“仅显示已连接”筛选设备。点击耳机图片或类型标签，选择 15 种型号示意或 6 种通用造型，以及默认外观或 7 种配色，点完成后按设备保存在本机。自动识别可还原默认外观。右上角地球图标可切换语言。
-- 选择设备支持的编码和 LDAC 采样率，点“保存并连接”，播放音乐后核对。也可仅保存偏好。记好原选项，恢复时重新选择并保存。高级设置打开单独安装的驱动配置工具。
+- 选择设备支持的编码和 LDAC 采样率，点“保存并连接”，播放音乐后核对。也可仅保存偏好。记好原选项，恢复时重新选择并保存。驱动设置打开单独安装的驱动配置工具。
 - 关闭窗口时最小化，右键退出。升级、卸载或移走便携版前请先退出。便携版请先关闭登录启动。卸载不会重置第三方驱动偏好。
 
 ## 范围与限制

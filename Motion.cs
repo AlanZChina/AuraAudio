@@ -42,7 +42,7 @@ public partial class Aura
     double mean;
     void Pulse()
     {
-        if(WindowState==WindowState.Minimized) return;
+        if(WindowState==WindowState.Minimized || busy) return;
         if(meter!=null && bands==null && !Player.IsVisible && SystemParameters.ClientAreaAnimation) StartBands();
         PlayerTick(); SpinTick(); float v = 0;
         try { if (meter != null && meter.GetPeakValue(out v) < 0) meter = null; } catch (Exception) { meter = null; }

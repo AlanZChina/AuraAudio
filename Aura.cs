@@ -22,6 +22,7 @@ public partial class Aura : Window
     static bool Compatible() => Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Luculent Systems\Alternative A2DP Driver", "ProductVersion", null) is int v && v == 0x1090001;
     string id = "";
     bool monitor;
+    Backend mode;
     int pending, original;
     Forms.NotifyIcon tray;
     bool quit;
@@ -44,6 +45,20 @@ public partial class Aura : Window
         {
             w.ContentRendered += async (_, _) =>
             {
+                if(args.Contains("--silent-test"))
+                {
+                    try
+                    {
+                        string target=w.id;
+                        var endpoint=AudioLink.Find(target);
+                        if(!endpoint.active)throw new IOException("Endpoint inactive");
+                        AudioLink.Control(endpoint.filter);
+                        await System.Threading.Tasks.Task.Run(()=>TestTone.Play(endpoint.endpoint,true));
+                        var result=await w.VerifyConnection(target,w.mode,w.original);
+                        File.WriteAllText("route-test.txt",$"Render buffer drained. Backend={w.mode}, {result}");
+                    }
+                    catch(Exception ex){File.WriteAllText("route-test.txt",ex.ToString());app.Shutdown(1);return;}
+                }
                 if(args.Contains("--eq-check"))
                 {
                     string real=w.id,test="Test-"+Guid.NewGuid().ToString("N");
@@ -227,7 +242,7 @@ public partial class Aura : Window
     void Refresh(object sender, RoutedEventArgs args)
     {
         if (busy) return; Hz.Children.Clear(); radio = Radio.Scan(); Devices.Children.Clear(); Choices.Children.Clear();
-        var managed = new HashSet<string>();
+        var handlers = new Dictionary<string,Backend>();
         var list = new Dictionary<string, string>();
         try
         {
@@ -246,7 +261,7 @@ public partial class Aura : Window
                     {
                         string key = "0000" + addr;
                         list[key] = System.Text.Encoding.UTF8.GetString(name).TrimEnd('\0');
-                        if (string.Equals(instance?.GetValue("Service") as string, "AltA2DP", StringComparison.OrdinalIgnoreCase)) managed.Add(key);
+                        handlers[key]=AudioBackend.Resolve(instance?.GetValue("Service") as string);
                     }
                 }
             }
@@ -274,6 +289,7 @@ public partial class Aura : Window
         Kind.ToolTip = T("设备外观");
         Kind.Content = Category(TypeOf(id, TitleText.Text)) + "";
 
+        TestOutput.IsEnabled=id!="";Reconnect.Visibility=Visibility.Visible;
         Reconnect.IsEnabled = id != ""; Reconnect.Content = radio.GetValueOrDefault(id).connected ? T("立即重连") : T("立即连接"); TitleText.ToolTip = TitleText.Text; BindMeter();
         DrawWave();
         monitor = false; Save.IsEnabled = false;
@@ -281,11 +297,21 @@ public partial class Aura : Window
         Footer.Text = T("关闭窗口时最小化  ·  右键托盘图标可退出");
         Supported.Text = State.Text = "";
         Codec.Text = Rate.Text = Next.Text = "—";
-        if (id == "" || !managed.Contains(id))
-        {
-            State.Text = id == "" ? T("请前往蓝牙设置连接设备") : Link(id) + T("  ·  Windows 蓝牙音频");
-            monitor = false;
-            Note.Text = id == "" ? T("请检查连接，或关闭仅显示已连接。") : T("需要单独安装 Alternative A2DP Driver 并连接耳机。");
+        mode=handlers.GetValueOrDefault(id);
+        if(Environment.GetCommandLineArgs().Contains("--preview")){
+            if(Environment.GetCommandLineArgs().Contains("--native"))mode=Backend.Windows;
+            if(Environment.GetCommandLineArgs().Contains("--lab"))mode=Backend.Lab;
+        }
+        bool external=mode==Backend.Alternative;
+        Advanced.Visibility=external ? Visibility.Visible : Visibility.Collapsed;
+        Save.Visibility=mode is Backend.Alternative or Backend.Lab ? Visibility.Visible : Visibility.Collapsed;
+        pending=original=hz=oldHz=allowed=0;
+        if(id==""){
+            State.Text=Note.Text=T("请前往蓝牙设置连接设备");
+            return;
+        }
+        if(!external){
+            ShowIndependent();
             return;
         }
         try
@@ -293,6 +319,7 @@ public partial class Aura : Window
             using var c = Registry.LocalMachine.OpenSubKey(Root + @"\Capability\" + id);
             using var n = Registry.LocalMachine.OpenSubKey(Root + @"\Next\" + id);
             int mask = Read(c, "Codec");
+            if(c==null || n==null || mask==0)throw new InvalidOperationException();
             monitor = true;
             pending = original = Read(n, "Codec"); hz = oldHz = Read(n, Frequency); allowed = Read(c, Frequency); Frequencies();
             Supported.Text = T("设备支持   ") + string.Join("   ·   ", Formats.Where(x => (mask & x.Key) != 0).Select(x => x.Value)) + ((mask & ~63) != 0 ? T("   ·   其他") : "");
@@ -300,12 +327,10 @@ public partial class Aura : Window
             foreach (var (code, label) in Formats)
             {
                 if ((mask & code) == 0) continue;
-                var b = Tile(label, false); b.Tag = code; b.Padding = new Thickness(14, 8, 14, 8);
-                b.IsEnabled = Compatible() && original != 0;
-                b.Click += (_, _) => { pending = code; Frequencies(); Highlight(); Note.Text = T("点击保存偏好，或直接保存并连接。"); };
-                Choices.Children.Add(b);
+                CodecButton(code,label,Compatible() && original!=0);
             }
             Highlight(); UpdateStatus();
+            if((mask&2)!=0 && Compatible())Note.Text=T("AAC 请在驱动设置中启用。");
         }
         catch (Exception) { Note.Text = T("无法读取驱动，请检查安装后刷新。"); }
     }
@@ -326,16 +351,12 @@ public partial class Aura : Window
     }
     void UpdateStatus()
     {
+        if(mode!=Backend.Alternative && id!=""){ RefreshIndependent(); return; }
         if (!monitor) return;
         try
         {
-            using var c = Registry.LocalMachine.OpenSubKey(Root + @"\Current\" + id);
             using var n = Registry.LocalMachine.OpenSubKey(Root + @"\Next\" + id);
-            int rate = Read(c, "Bitrate");
-            bool open = Read(c, "Opened") != 0;
-            State.Text = Link(id) + (Read(c, "ScoActive") != 0 ? T("  ·  通话中") : open ? T("  ·  音频流已打开") : "");
-            Codec.Text = open ? Format(Read(c, "Codec")) : "—";
-            Rate.Text = open && rate > 0 ? (rate >= 10000 ? rate / 1000.0 : rate).ToString("0.#") + " kbps" : "—";
+            DisplayStream(AudioBackend.Observe(mode,Root,id));
             Next.Text = Format(Read(n, "Codec")) + (Read(n, "Codec") == 4 ? Read(n, Frequency) switch { 4 => " · 96 kHz", 8 => " · 88.2 kHz", 16 => " · 48 kHz", 32 => " · 44.1 kHz", _ => "" } : "");
             if (Read(n, "Codec") != original || (pending == 4 && Read(n, Frequency) != oldHz)) { Save.IsEnabled = false; Note.Text = T("外部配置已变化，请刷新。"); }
         }
@@ -345,7 +366,7 @@ public partial class Aura : Window
     {
         using var c = root.OpenSubKey(@"Capability\" + device);
         using var n = root.OpenSubKey(@"Next\" + device, RegistryKeyPermissionCheck.ReadWriteSubTree, System.Security.AccessControl.RegistryRights.ReadKey | System.Security.AccessControl.RegistryRights.SetValue);
-        if (n == null || before == 0 || Read(n, "Codec") != before || !Formats.ContainsKey(after) || (Read(c, "Codec") & after) == 0) throw new InvalidOperationException();
+        if (!AudioBackend.Writable(Backend.Alternative,after) || n == null || before == 0 || Read(n, "Codec") != before || !Formats.ContainsKey(after) || (Read(c, "Codec") & after) == 0) throw new InvalidOperationException();
         var old = Read(n, Frequency);
         bool change = after == 4 && target != 0 && target != old;
         if (after == 4 && target != 0 && (old != expected || target is not (4 or 8 or 16 or 32) || (Read(c, Frequency) & target) == 0)) throw new InvalidOperationException();
@@ -357,6 +378,7 @@ public partial class Aura : Window
         }
         catch
         {
+            if (after!=before && Read(n,"Codec")==after) n.SetValue("Codec",before,RegistryValueKind.DWord);
             if (change && Read(n, Frequency) == target) n.SetValue(Frequency, old, RegistryValueKind.DWord);
             throw;
         }
@@ -365,7 +387,11 @@ public partial class Aura : Window
     {
         try
         {
-            if (!Compatible()) throw new InvalidOperationException();
+            if(mode==Backend.Lab){
+                LabAudio.Save(LabAudio.Folder,id,original,pending);
+                original=pending; Highlight(); UpdateStatus(); Note.Text=T("等待编码服务应用设置。"); return true;
+            }
+            if (mode!=Backend.Alternative || !Compatible()) throw new InvalidOperationException();
             using var root = Registry.LocalMachine.OpenSubKey(Root);
             Commit(root, id, original, pending, oldHz, hz);
             original = pending; if (pending == 4) oldHz = hz;

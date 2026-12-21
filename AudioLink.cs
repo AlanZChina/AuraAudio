@@ -33,16 +33,22 @@ internal static class AudioLink
                 endpoint.GetId(out var deviceId); return (filter, state == DeviceState.Active, state == DeviceState.Active ? deviceId : null);
             }
             catch (COMException) { }
+            catch (InvalidCastException) { /* Some non-A2DP endpoints do not expose the topology interface. */ }
         }
         return default;
     }
-    internal static void Send(string filter, bool connect)
+    internal static IKsControl Control(string filter)
     {
         Audio().GetDevice(filter, out var device);
         var iid = ComIds.KsControlIid;
         device.Activate(ref iid, ComIds.ClsCtxAll, IntPtr.Zero, out var obj);
+        return (IKsControl)obj;
+    }
+    internal static void Send(string filter, bool connect)
+    {
+        var control=Control(filter);
         var p = new KsProperty { Set = KsBluetoothAudio.PropertySet, Id = connect ? KsBluetoothAudio.OneShotReconnect : KsBluetoothAudio.OneShotDisconnect, Flags = KsBluetoothAudio.KsPropertyTypeGet };
-        Marshal.ThrowExceptionForHR(((IKsControl)obj).KsProperty(ref p, (uint)Marshal.SizeOf<KsProperty>(), IntPtr.Zero, 0, out _));
+        Marshal.ThrowExceptionForHR(control.KsProperty(ref p, (uint)Marshal.SizeOf<KsProperty>(), IntPtr.Zero, 0, out _));
     }
 }
 

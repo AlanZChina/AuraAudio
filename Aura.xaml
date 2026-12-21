@@ -69,7 +69,7 @@
 </UniformGrid></Border>
 <Border Style="{StaticResource card}">
 <StackPanel>
-<DockPanel><Button DockPanel.Dock="Right" Name="Advanced" Click="Config" Content="{DynamicResource 驱动设置}" Padding="11,6"/><TextBlock Text="{DynamicResource 编码偏好}" FontSize="17" FontWeight="SemiBold"/></DockPanel>
+<DockPanel><Button DockPanel.Dock="Right" Name="TestOutput" Margin="8,0,0,0" Click="PlayCheck" Content="{DynamicResource 测试声音}" Padding="11,6"/><Button DockPanel.Dock="Right" Name="Advanced" Click="Config" Content="{DynamicResource 驱动设置}" Padding="11,6"/><TextBlock Text="{DynamicResource 编码偏好}" FontSize="17" FontWeight="SemiBold"/></DockPanel>
 <StackPanel Orientation="Horizontal" Name="Choices" Margin="0,9,0,3"/><StackPanel Name="Hz" Orientation="Horizontal" Margin="0,0,0,6"/>
 <DockPanel><Button DockPanel.Dock="Right" Name="Reconnect" Content="" Margin="8,0,0,0" Click="Connect"/><Button DockPanel.Dock="Right" Name="Save" Background="#FFD73D" Foreground="#101011" Content="{DynamicResource 保存偏好}" Click="Apply"/><TextBlock Name="Note" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" Style="{StaticResource small}"/></DockPanel>
 </StackPanel></Border>
