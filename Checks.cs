@@ -14,6 +14,12 @@ internal static class Checks
         double dry=Energy();eq.Set(new[]{0,0,-9,0,0});
         if(dry<=0 || Energy()>.2*dry)throw new Exception("EQ attenuation");
         eq.Set(new int[5]);if(Math.Abs(Energy()-dry)>.01)throw new Exception("EQ bypass");
+        eq.Set(new[]{5,3,0,-1,1});
+        double mid=Energy();
+        tone.Frequency=60;
+        double low=Energy();
+        double contrast=10*Math.Log10(low/mid);
+        if(!double.IsFinite(contrast) || contrast<4 || contrast>7)throw new Exception("Bass preset");
         var path = @"Software\AuraAudio-Test-" + Guid.NewGuid();
         try
         {
@@ -37,4 +43,3 @@ internal static class Checks
         finally { Registry.CurrentUser.DeleteSubKeyTree(path, false); }
     }
 }
-

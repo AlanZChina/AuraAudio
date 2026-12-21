@@ -56,6 +56,13 @@ public partial class Aura
     readonly TextBlock[] gainLabels=new TextBlock[5];
     int[] Gains=>knobs.Select(k=>(int)Math.Round(k.Value)).ToArray();
     string eqKey;
+    int[] savedCurve;
+    static int[] BandValues(RegistryKey key)=>Enumerable.Range(0,5).Select(i=>Math.Clamp(Read(key,"Band"+i),-9,9)).ToArray();
+    void PreviewState()
+    {
+        PreviewStatus.Text=T(output?.PlaybackState!=PlaybackState.Playing ? "未在试听" :
+            Bypass.IsChecked==true || Gains.All(v=>v==0) ? "原声试听中" : "音效试听中");
+    }
     WaveOutEvent output;
     MediaFoundationReader reader;
     PreviewEq fx;
@@ -82,10 +89,11 @@ public partial class Aura
         FileLabel.Text=""; Bypass.IsChecked=false;
         EqSliders.Children.Clear(); Presets.Children.Clear();
         using var key=Registry.CurrentUser.OpenSubKey(eqKey);
+        savedCurve=key==null ? null : BandValues(key);
         for(int i=0;i<5;i++){
             var stack=new StackPanel{HorizontalAlignment=HorizontalAlignment.Center};
             stack.Children.Add(gainLabels[i]=new TextBlock{HorizontalAlignment=HorizontalAlignment.Center});
-            knobs[i]=new Slider{Orientation=Orientation.Vertical,Height=96,Minimum=-9,Maximum=9,IsSnapToTickEnabled=true,Value=Read(key,"Band"+i),Margin=new Thickness(0,6,0,6)};
+            knobs[i]=new Slider{Orientation=Orientation.Vertical,Height=96,Minimum=-9,Maximum=9,IsSnapToTickEnabled=true,Value=savedCurve?[i]??0,Margin=new Thickness(0,6,0,6)};
             knobs[i].ValueChanged+=CurveChange;
             stack.Children.Add(knobs[i]);
             stack.Children.Add(new TextBlock{Text=new[]{"60 Hz","250 Hz","1 kHz","4 kHz","12 kHz"}[i],HorizontalAlignment=HorizontalAlignment.Center});
@@ -106,6 +114,8 @@ public partial class Aura
     void CurveChange(object sender,RoutedEventArgs e)
     {
         int[] g=Gains;
+        PreviewState();
+        EqStatus.Text=savedCurve!=null && savedCurve.SequenceEqual(g) ? T("音效已保存") : T("尚未保存");
         for(int i=0;i<5;i++)gainLabels[i].Text=$"{g[i]:+0;-0;0} dB";
         if(Bypass.IsChecked==true)g=new int[5];
         fx?.Set(g);
@@ -119,16 +129,30 @@ public partial class Aura
         }
         Response.Data=path;
     }
+    void SaveCurve(object s,RoutedEventArgs e)=>PersistCurve();
+    bool PersistCurve()
+    {
+        try
+        {
+            var g=Gains;
+            using var key=Registry.CurrentUser.CreateSubKey(eqKey);
+            for(int i=0;i<5;i++)key.SetValue("Band"+i,g[i],RegistryValueKind.DWord);
+            if(!BandValues(key).SequenceEqual(g))throw new IOException();
+            savedCurve=g;
+            EqStatus.Text=T("音效已保存");
+            return true;
+        }
+        catch{EqStatus.Text=T("保存失败");return false;}
+    }
     void EndSound(object s,RoutedEventArgs e)
     {
+        if((savedCurve==null || !savedCurve.SequenceEqual(Gains)) && !PersistCurve())return;
         StopAudio(); volumeDevice=null;
-        try{using var key=Registry.CurrentUser.CreateSubKey(eqKey);var g=Gains;for(int i=0;i<5;i++)key.SetValue("Band"+i,g[i]);}
-        catch{Footer.Text=T("保存失败");}
         Side.IsEnabled=MainPane.IsEnabled=true;SoundPanel.Visibility=Visibility.Collapsed;
     }
     void StopAudio()
     {
-        var old=output;output=null;old?.Dispose();reader?.Dispose();reader=null;fx=null;
+        var old=output;output=null;old?.Dispose();reader?.Dispose();reader=null;fx=null;PreviewState();
     }
     void StopListen(object s,RoutedEventArgs e){StopAudio();FileLabel.Text="";}
     void Listen(object s,RoutedEventArgs e)
@@ -142,7 +166,7 @@ public partial class Aura
             output=new WaveOutEvent{DesiredLatency=125};
             output.Init(new SampleToWaveProvider16(fx));
             output.PlaybackStopped+=(o,args)=>Dispatcher.InvokeAsync(()=>{if(o==output){StopAudio();FileLabel.Text=args.Exception==null?"":T("试听失败");}});
-            output.Play();FileLabel.Text=Path.GetFileName(picker.FileName);
+            output.Play();PreviewState();FileLabel.Text=Path.GetFileName(picker.FileName);
         }catch{StopAudio();FileLabel.Text=T("试听失败");}
     }
     void Export(object s,RoutedEventArgs e)

@@ -24,7 +24,7 @@ public partial class Aura
             (artist,title) = (pair[0],pair[1]);
         if (Canon(title)=="" || Canon(artist)=="" || title.Length>160 || artist.Length>120) return null;
         using var request = new HttpRequestMessage(HttpMethod.Get,"https://lrclib.net/api/search?track_name="+Uri.EscapeDataString(title)+"&artist_name="+Uri.EscapeDataString(artist));
-        request.Headers.UserAgent.ParseAdd("EZSound/0.5.0 (https://github.com/AlanZChina/AuraAudio)");
+        request.Headers.UserAgent.ParseAdd("EZSound/0.5.1 (https://github.com/AlanZChina/AuraAudio)");
         using var response = await client.SendAsync(request,ct).ConfigureAwait(false);
         response.EnsureSuccessStatusCode();
         using var doc = JsonDocument.Parse(await response.Content.ReadAsByteArrayAsync(ct).ConfigureAwait(false));

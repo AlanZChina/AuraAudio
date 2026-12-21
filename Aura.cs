@@ -44,6 +44,22 @@ public partial class Aura : Window
         {
             w.ContentRendered += async (_, _) =>
             {
+                if(args.Contains("--eq-check"))
+                {
+                    string real=w.id,test="Test-"+Guid.NewGuid().ToString("N");
+                    try{
+                        w.id=test;w.Sound(null,null);
+                        ((Button)w.Presets.Children[1]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                        w.Bypass.IsChecked=true;w.CurveChange(null,null);
+                        w.SaveEq.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                        if(w.EqStatus.Text!=T("音效已保存")) throw new Exception("Save EQ");
+                        w.EndSound(null,null);
+                        w.Sound(null,null);
+                        if(!w.Gains.SequenceEqual(new[]{5,3,0,-1,1}) || w.Bypass.IsChecked==true)throw new Exception("Reload EQ");
+                        w.EndSound(null,null);
+                    }finally{Registry.CurrentUser.DeleteSubKey(Preferences+@"\Equalizer\"+test,false);w.id=real;}
+                    w.Sound(null,null);
+                }
                 if (args.Contains("--sound")) {
                     w.Sound(null,null);
                     ((Button)w.Presets.Children[1]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));

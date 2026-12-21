@@ -119,3 +119,10 @@
 试听失败|Cannot play this file. Check the format and default output.|Berkas tidak dapat diputar. Periksa format dan keluaran.
 保存失败|Unable to save|Gagal menyimpan
 音量不可用|Device volume unavailable|Volume tidak tersedia
+保存音效|Save EQ|Simpan EQ
+音效已保存|EQ saved|EQ tersimpan
+尚未保存|Unsaved|Belum disimpan
+未在试听|Preview off|Tidak aktif
+原声试听中|Original playing|Suara asli
+音效试听中|EQ playing|EQ aktif
+点击试听文件，切换对比原声。仅处理本地试听，使用默认输出，不影响其他应用。|Play a file and toggle Bypass EQ to compare. Only the preview on the default output is affected.|Putar berkas dan alihkan Lewati EQ. Hanya pratinjau di keluaran default yang berubah.

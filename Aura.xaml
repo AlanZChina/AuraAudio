@@ -150,14 +150,14 @@
 </Grid.Resources>
 <Border Style="{StaticResource card}" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="30,24" Width="744">
 <StackPanel>
-<DockPanel><Button DockPanel.Dock="Right" Click="EndSound" Content="{DynamicResource 完成}" Background="#FFDB40" Foreground="#181818"/><TextBlock FontWeight="SemiBold" FontSize="23" Text="{DynamicResource 声音设置}"/></DockPanel>
+<DockPanel><Button DockPanel.Dock="Right" Click="EndSound" Content="{DynamicResource 完成}" Margin="10,0,0,0"/><Button Name="SaveEq" DockPanel.Dock="Right" Click="SaveCurve" Content="{DynamicResource 保存音效}" Background="#FFDB40" Foreground="#181818"/><TextBlock DockPanel.Dock="Right" Name="EqStatus" Style="{StaticResource small}" VerticalAlignment="Center" Margin="10,0,14,0"/><TextBlock FontWeight="SemiBold" FontSize="23" Text="{DynamicResource 声音设置}"/></DockPanel>
 <DockPanel Margin="0,18,0,22"><TextBlock Text="{DynamicResource 音量}" FontWeight="SemiBold"/><TextBlock Name="VolText" DockPanel.Dock="Right" Margin="12,0,0,0"/><Slider Name="Volume" Margin="16,0,0,0" Maximum="100"/></DockPanel>
 <DockPanel><CheckBox Name="Bypass" Width="175" DockPanel.Dock="Right" Content="{DynamicResource 对比原声}" Click="CurveChange"/><TextBlock FontWeight="SemiBold" FontSize="18" Text="{DynamicResource 均衡器}"/></DockPanel>
 <Border Background="{DynamicResource Z2B2B2F}" Margin="0,12" CornerRadius="16" Padding="12,8">
 <StackPanel><Grid Height="88"><Path Stroke="{DynamicResource Z56565C}" StrokeDashArray="3 4" Data="M0,44 H660"/><Path Name="Response" Stroke="{DynamicResource ZFFDA41}" StrokeThickness="2.6"/></Grid>
 <UniformGrid Name="EqSliders" Columns="5"/></StackPanel></Border>
-<StackPanel Name="Presets" Orientation="Horizontal"/>
-<TextBlock Text="{DynamicResource 均衡器只作用于本地试听，使用 Windows 默认输出，不影响其他应用。}" TextWrapping="Wrap" Style="{StaticResource small}" Margin="0,16"/>
+<DockPanel><TextBlock DockPanel.Dock="Right" Name="PreviewStatus" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource ZFFDA41}"/><StackPanel Name="Presets" Orientation="Horizontal"/></DockPanel>
+<TextBlock Text="{DynamicResource 点击试听文件，切换对比原声。仅处理本地试听，使用默认输出，不影响其他应用。}" TextWrapping="Wrap" Style="{StaticResource small}" Margin="0,16"/>
 <DockPanel><Button DockPanel.Dock="Right" Click="Export" Content="{DynamicResource 导出曲线}"/><Button Click="Listen" Content="{DynamicResource 试听文件}"/><Button Click="StopListen" Margin="8,0" Content="{DynamicResource 停止}"/><TextBlock Name="FileLabel" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/></DockPanel>
 </StackPanel></Border></Grid><Border Name="LangPopup" Grid.ColumnSpan="2" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="0,68,116,0" Background="{DynamicResource Z2A2A2E}" BorderBrush="{DynamicResource Z48484C}" BorderThickness="1" CornerRadius="18" Padding="7" Visibility="Collapsed">
 <Border.Effect><DropShadowEffect BlurRadius="25" Opacity=".4" ShadowDepth="8"/></Border.Effect>
