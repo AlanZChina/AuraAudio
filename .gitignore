@@ -1,0 +1,6 @@
+bin/
+obj/
+preview.png
+*-test.txt
+test-error.txt
+.vs/
