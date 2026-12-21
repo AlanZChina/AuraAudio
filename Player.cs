@@ -31,6 +31,11 @@ public partial class Aura
     }
     void InitPlayer()
     {
+        AutoLrc.IsChecked = (int?)Microsoft.Win32.Registry.GetValue(@"HKEY_CURRENT_USER\"+Preferences,"AutoLyrics",1)!=0;
+        StateChanged += (_,_) => {
+            if(WindowState==WindowState.Minimized){ StopBands(); CancelLookup(); mediaClock.Stop(); ticker.Stop(); timer.Stop(); }
+            else if(IsVisible){ ticker.Start(); timer.Start(); mediaClock.Start(); if(Player.IsVisible) StartBands(); ReadSong(); }
+        };
         Player.PreviewMouseMove += (_, _) => { activity = Environment.TickCount64; Controls(true); };
         Scene.MouseLeftButtonUp += (_, _) => Cycle(null, null); mediaClock.Tick += (_, _) => ReadSong();
         IsVisibleChanged += (_, _) =>
@@ -38,25 +43,29 @@ public partial class Aura
             if (IsVisible) { mediaClock.Start(); ReadSong(); if (Player.IsVisible) StartBands(); }
             else { mediaClock.Stop(); StopBands(); }
         };
-        Closed += (_, _) => StopBands();
+        Closed += (_, _) => { CancelLookup(); StopBands(); StopAudio(); };
         PreviewKeyDown += (_, e) =>
         {
             if (e.Key == Key.Escape)
             {
-                if (RadioInfo.IsVisible) RadioInfo.Visibility = Visibility.Collapsed;
+                if (SoundPanel.IsVisible) EndSound(null,null);
+                else if (RadioInfo.IsVisible) RadioInfo.Visibility = Visibility.Collapsed;
                 else if (LangPopup.IsVisible) LangPopup.Visibility = Visibility.Collapsed;
                 else if (Editor.IsVisible) EndEdit(CancelEdit, null);
                 else if (fullscreen) Full(null, null);
                 else if (Player.IsVisible) Back(null, null);
             }
-            if (e.Key == Key.F11 && Player.IsVisible) Full(null, null);
+            if (e.Key == Key.F11 && !e.IsRepeat) {
+                if(Player.IsVisible) Full(null,null);
+                else if(!Editor.IsVisible && !RadioInfo.IsVisible && !LangPopup.IsVisible && !SoundPanel.IsVisible) DirectFull(null,null);
+            }
         };
         PreviewMouseDown += (_, _) => { if (LangPopup.IsVisible && !LangPopup.IsMouseOver && !LanguageButton.IsMouseOver && !ThemeButton.IsMouseOver) LangPopup.Visibility = Visibility.Collapsed; };
         ModeText.Text = T("频谱");
     }
     async void ReadSong()
     {
-        if (querying) return;
+        if (querying || WindowState==WindowState.Minimized) return;
         querying = true;
         try
         {
@@ -65,7 +74,7 @@ public partial class Aura
             var info = session?.GetPlaybackInfo();
             var data = session == null ? null : await session.TryGetMediaPropertiesAsync();
             var key = (data?.Title ?? "") + "|" + data?.Artist + "|" + session?.SourceAppUserModelId;
-            if (key != track) { lyrics.Clear(); Lyric.Text = ""; track = key; }
+            if (key != track) { ResetLyrics(); track = key; }
             TrackName.Text = MiniSong.Text = string.IsNullOrWhiteSpace(data?.Title) ? T("暂无播放信息") : data.Title;
             Artist.Text = string.IsNullOrWhiteSpace(data?.Artist) ? T("系统媒体会话") : data.Artist;
             playing = info?.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing;
@@ -80,11 +89,12 @@ public partial class Aura
                 double age = (DateTimeOffset.Now - timeline.LastUpdatedTime).TotalSeconds;
                 if (playing && age >= 0 && age < 43200) seconds += age * (info.PlaybackRate ?? 1);
                 clockStamp = Environment.TickCount64;
+                if(data!=null) MatchLyrics(data.Title,data.Artist,timeline.EndTime.TotalSeconds);
             }
         }
         catch
         {
-            session = null; TrackName.Text = MiniSong.Text = T("暂无播放信息"); Artist.Text = T("系统媒体会话");
+            ResetLyrics(); session = null; TrackName.Text = MiniSong.Text = T("暂无播放信息"); Artist.Text = T("系统媒体会话");
             Prev.IsEnabled = NextTrack.IsEnabled = Play.IsEnabled = false;
         }
         finally { querying = false; }
@@ -124,8 +134,9 @@ public partial class Aura
         try
         {
             if (new FileInfo(picker.FileName).Length > 2000000) throw new IOException();
-            lyrics.Clear(); lyrics.AddRange(ParseLrc(File.ReadAllLines(picker.FileName)));
-            if (lyrics.Count == 0) throw new FormatException();
+            var parsed=ParseLrc(File.ReadAllLines(picker.FileName));
+            if(parsed.Count==0) throw new FormatException();
+            ResetLyrics(); manual=true; lyrics.AddRange(parsed);
             Lyric.Text = T("歌词已载入");
         }
         catch { Lyric.Text = T("请选择带时间戳的 LRC"); }
@@ -147,7 +158,8 @@ public partial class Aura
         {
             double pos = seconds + (playing ? (now - clockStamp) / 1000d : 0);
             int n = lyrics.FindLastIndex(l => l.time <= pos);
-            if (n >= 0) Lyric.Text = lyrics[n].text; else Lyric.Text = T("歌词已载入");
+            Lyric.Text = n>=0 ? lyrics[n].text : "";
+            Following.Text = n>=0 && n+1<lyrics.Count ? lyrics[n+1].text : "";
         }
     }
     void OpenPlayer(object sender, RoutedEventArgs e)
@@ -157,7 +169,7 @@ public partial class Aura
     }
     void Back(object sender, RoutedEventArgs e)
     {
-        if (fullscreen) Full(null, null); StopBands(); Player.Visibility = Visibility.Collapsed; MainPane.Visibility = Side.Visibility = Visibility.Visible;
+        if (fullscreen) Full(null, null); CancelLookup(); StopBands(); Player.Visibility = Visibility.Collapsed; MainPane.Visibility = Side.Visibility = Visibility.Visible;
     }
     void Cycle(object sender, RoutedEventArgs e)
     {
@@ -186,5 +198,3 @@ public partial class Aura
         }
     }
 }
-
-

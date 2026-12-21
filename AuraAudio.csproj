@@ -8,11 +8,6 @@
 <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
 <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
 <ApplicationIcon>Aura.ico</ApplicationIcon>
-<DebugType>none</DebugType><DebugSymbols>false</DebugSymbols><Company>EZTECH</Company><Product>EZ Sound</Product><Version>0.4.0</Version>
+<DebugType>none</DebugType><DebugSymbols>false</DebugSymbols><Company>EZTECH</Company><Product>EZ Sound</Product><Version>0.5.0</Version>
 </PropertyGroup>
-<ItemGroup><PackageReference Include="NAudio.Core" Version="2.2.1"/><Resource Include="Aura.ico"/><EmbeddedResource Include="Icons/*.png"/><EmbeddedResource Include="Spin/*.png"/><EmbeddedResource Include="Languages.txt"/><EmbeddedResource Include="ThirdParty.txt"/></ItemGroup></Project>
-
-
-
-
-
+<ItemGroup><PackageReference Include="NAudio.WinMM" Version="2.2.1"/><PackageReference Include="NAudio.Wasapi" Version="2.2.1"/><PackageReference Include="NAudio.Core" Version="2.2.1"/><Resource Include="Aura.ico"/><EmbeddedResource Include="Icons/*.png"/><EmbeddedResource Include="Spin/*.png"/><EmbeddedResource Include="Languages.txt"/><EmbeddedResource Include="ThirdParty.txt"/></ItemGroup></Project>

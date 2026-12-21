@@ -30,6 +30,10 @@ public partial class Aura : Window
     public static void Main(string[] args)
     {
         if (args.Contains("--self-test")) { try { Checks.Run(); } catch (Exception ex) { File.WriteAllText("test-error.txt", ex.ToString()); Environment.ExitCode = 1; } return; }
+        if(args.Contains("--lyric-check")){
+            var body=SearchLyrics("Coldplay - Yellow (Official Video)","Coldplay",271,CancellationToken.None).GetAwaiter().GetResult();
+            File.WriteAllText("lyrics-test.txt","lines="+ParseLrc(body.Split('\n')).Count); return;
+        }
         bool preview = args.Contains("--preview");
         using var mutex = new Mutex(true, @"Local\EZSound.Control.v3", out bool first);
         using var signal = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\EZSound.Show.v3");
@@ -40,6 +44,21 @@ public partial class Aura : Window
         {
             w.ContentRendered += async (_, _) =>
             {
+                if (args.Contains("--sound")) {
+                    w.Sound(null,null);
+                    ((Button)w.Presets.Children[1]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                }
+                if (args.Contains("--direct"))
+                {
+                    w.QuickFull.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    await System.Threading.Tasks.Task.Delay(350);
+                    if(!w.fullscreen || !w.Player.IsVisible) throw new Exception("Quick full screen");
+                    w.Back(null,null);
+                    w.LeftCard.RaiseEvent(new System.Windows.Input.MouseButtonEventArgs(System.Windows.Input.Mouse.PrimaryDevice,Environment.TickCount,System.Windows.Input.MouseButton.Left){RoutedEvent=MouseLeftButtonUpEvent});
+                    await System.Threading.Tasks.Task.Delay(350);
+                    if(!w.fullscreen || !w.Player.IsVisible) throw new Exception("Card full screen");
+                    w.Back(null,null);
+                }
                 if (args.Contains("--panel")) w.ToggleTheme(null, null);
                 if (args.Contains("--menu")) w.OpenLanguages(w.LanguageButton, null);
                 if (args.Contains("--radio")) w.RadioDetails(null, null);
@@ -60,13 +79,13 @@ public partial class Aura : Window
                 if (args.Contains("--editor"))
                 {
                     w.ChooseKind(null, null);
-                    if (w.Models.Children.Count == 15 && args.Contains("--green")) ((Button)w.Swatches.Children[3]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    if (w.Models.Children.Count == 21 && args.Contains("--green")) ((Button)w.Swatches.Children[3]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 }
                 if (args.Contains("--exercise"))
                 {
                     try
                     {
-                        foreach (var (model, expected) in new[] { ("WH-1000XM5", 6), ("WH-1000XM4", 7), ("WH-1000XM6", 8), ("WF-1000XM5", 9), ("My AirPods Pro", 10), ("AirPods", 11), ("AirPods Max", 12), ("Bose QC Ultra Earbuds", 13), ("EDIFIER D32", 14), ("Unknown", 3) })
+                        foreach (var (model, expected) in new[] { ("WH-1000XM5", 6), ("WH-1000XM4", 7), ("WH-1000XM6", 8), ("WF-1000XM5", 9), ("My AirPods Pro", 10), ("AirPods", 11), ("AirPods Max", 12), ("Bose QC Ultra Earbuds", 13), ("EDIFIER D32", 14), ("WH-CH720N",15),("WH-CH520",16),("Beats Studio Pro",17),("WF-1000XM4",18),("LinkBuds",19),("OpenRun",20),("Unknown", 3) })
                         {
                             if (w.TypeOf("test-model", model) != expected) throw new Exception("Model matching: " + model);
                         }
@@ -95,7 +114,7 @@ public partial class Aura : Window
                             try
                             {
                                 w.ChooseKind(null, null);
-                                ((Button)w.Models.Children[12]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                                ((Button)w.Models.Children[18]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                                 ((Button)w.Swatches.Children[4]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                                 w.id = sample;
                                 w.EndEdit(null, null);
@@ -174,7 +193,7 @@ public partial class Aura : Window
         Refresh(null, null);
         timer.Tick += (_, _) => { if (busy) return; var now = Radio.Scan(); if (now.Count != radio.Count || now.Any(x => !radio.TryGetValue(x.Key, out var v) || v != x.Value)) Refresh(null, null); else { UpdateStatus(); BindMeter(); } };
         IsVisibleChanged += (_, _) => timer.IsEnabled = IsVisible;
-        Closing += (_, e) => { if (!quit && tray != null) { e.Cancel = true; Hide(); } };
+        Closing += (_, e) => { if (!quit && tray != null) { e.Cancel=true; Minimize(null,null); } };
     }
     void Reveal() { Show(); WindowState = WindowState.Normal; Refresh(null, null); Activate(); }
     void SetupTray()
@@ -237,13 +256,13 @@ public partial class Aura : Window
         TitleText.Text = list.GetValueOrDefault(id, Only.IsChecked == true ? T("没有已连接的设备") : T("暂无音频设备"));
         Kind.Visibility = id == "" ? Visibility.Collapsed : Visibility.Visible;
         Kind.ToolTip = T("设备外观");
-        Kind.Content = Category(TypeOf(id, TitleText.Text)) + "  ▾";
+        Kind.Content = Category(TypeOf(id, TitleText.Text)) + "";
 
         Reconnect.IsEnabled = id != ""; Reconnect.Content = radio.GetValueOrDefault(id).connected ? T("立即重连") : T("立即连接"); TitleText.ToolTip = TitleText.Text; BindMeter();
         DrawWave();
         monitor = false; Save.IsEnabled = false;
         Note.Text = T("选择编码并保存，重新连接设备后生效。");
-        Footer.Text = T("关闭窗口后保留在托盘  ·  右键托盘图标可退出");
+        Footer.Text = T("关闭窗口时最小化  ·  右键托盘图标可退出");
         Supported.Text = State.Text = "";
         Codec.Text = Rate.Text = Next.Text = "—";
         if (id == "" || !managed.Contains(id))
@@ -261,7 +280,7 @@ public partial class Aura : Window
             monitor = true;
             pending = original = Read(n, "Codec"); hz = oldHz = Read(n, Frequency); allowed = Read(c, Frequency); Frequencies();
             Supported.Text = T("设备支持   ") + string.Join("   ·   ", Formats.Where(x => (mask & x.Key) != 0).Select(x => x.Value)) + ((mask & ~63) != 0 ? T("   ·   其他") : "");
-            if (!Compatible()) Note.Text = T("此驱动版本仅供查看，请在高级设置中修改。");
+            if (!Compatible()) Note.Text = T("此驱动版本仅供查看，请在驱动设置中修改。");
             foreach (var (code, label) in Formats)
             {
                 if ((mask & code) == 0) continue;
@@ -337,7 +356,7 @@ public partial class Aura : Window
             Highlight(); UpdateStatus(); Note.Text = T("已保存。请点击右侧按钮连接设备。");
             return true;
         }
-        catch (Exception) { Note.Text = T("保存未确认，请刷新或检查高级设置。"); return false; }
+        catch (Exception) { Note.Text = T("保存未确认，请刷新或检查驱动设置。"); return false; }
     }
     async void Apply(object sender, RoutedEventArgs args)
     {
@@ -359,16 +378,22 @@ public partial class Aura : Window
     }
     void Launch(string path) { try { Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }); } catch (Exception) { Footer.Text = T("无法打开，请检查系统或驱动安装。"); } }
     void Bluetooth(object s, RoutedEventArgs e) => Launch("ms-settings:bluetooth");
-    void Sound(object s, RoutedEventArgs e) => Launch("ms-settings:sound");
+
     void Config(object s, RoutedEventArgs e) => Launch(Driver);
     Dictionary<string, (bool connected, int type)> radio = new();
     const string Kinds = @"Software\AuraAudio\Types";
-    static string[] types => new[] { T("头戴耳机"), T("入耳耳机"), T("音箱"), T("通用音频"), T("无线豆式"), T("耳挂式"), "WH-1000XM5", "WH-1000XM4", "WH-1000XM6", "WF-1000XM5", "AirPods Pro", "AirPods", "AirPods Max", "QC Ultra Buds", "EDIFIER D32" };
+    static string[] types => new[] { T("头戴耳机"), T("入耳耳机"), T("音箱"), T("通用音频"), T("无线豆式"), T("耳挂式"), "WH-1000XM5", "WH-1000XM4", "WH-1000XM6", "WF-1000XM5", "AirPods Pro", "AirPods", "AirPods Max", "QC Ultra Buds", "EDIFIER D32", "WH-CH720N", "WH-CH520", "Beats Studio Pro","WF-1000XM4","LinkBuds","OpenRun" };
     int TypeOf(string key, string name)
     {
         if (Registry.GetValue(@"HKEY_CURRENT_USER\" + Kinds, key, null) is int v && v >= 0 && v < shapes.Length) return v;
         string s = name.ToLowerInvariant();
         var token = string.Concat(s.Where(char.IsLetterOrDigit));
+        if(token.Contains("whch720n"))return 15;
+        if(token.Contains("whch520"))return 16;
+        if(token.Contains("beatsstudiopro"))return 17;
+        if(token.Contains("wf1000xm4"))return 18;
+        if(token.Contains("wfl900")||token=="linkbuds")return 19;
+        if(token.Contains("openrun"))return 20;
         if (token.Contains("wh1000xm5")) return 6;
         if (token.Contains("wh1000xm4")) return 7;
         if (token.Contains("wh1000xm6")) return 8;
@@ -385,7 +410,6 @@ public partial class Aura : Window
         if (s.Contains("wh-") || s.Contains("headphone")) return 0;
         return radio.GetValueOrDefault(key).type switch { 5 => 2, 6 => 0, _ => 3 };
     }
-    string Category(int n) => types[n switch { 6 or 7 or 8 or 12 => 0, 9 or 13 => 4, 10 or 11 => 1, 14 => 2, _ => n }];
+    string Category(int n) => types[n switch { 6 or 7 or 8 or 12 or 15 or 16 or 17 => 0, 9 or 13 or 18 or 19 => 4,20=>5, 10 or 11 => 1, 14 => 2, _ => n }];
     string Link(string key) => !radio.TryGetValue(key, out var r) ? T("状态未知") : r.connected ? T("已连接") : T("未连接");
 }
-

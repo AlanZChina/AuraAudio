@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
-<defs><linearGradient id="bg" x1="0%" y1="0%" x2="40%" y2="100%"><stop stop-color="#353539"/><stop offset="1" stop-color="#08080A"/></linearGradient></defs>
-<rect x="3" y="3" width="250" height="250" rx="61" fill="url(#bg)" stroke="#49494C" stroke-width="4"/>
-<path d="M58 82 L161 171 L110 215 V41 L161 85 L58 174" stroke="#FFDA39" stroke-width="17" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-<path d="M176 113 Q186 128 176 143 M201 93 Q224 128 201 163" fill="none" stroke="#FFDA39" stroke-width="13" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 256 256">
+<defs><linearGradient id="bg" x1="0%" y1="0%" x2="35%" y2="100%"><stop stop-color="#303035"/><stop offset="1" stop-color="#0A0A0C"/></linearGradient></defs>
+<rect x="2" y="2" width="252" height="252" rx="63" fill="url(#bg)" stroke="#46464C" stroke-width="3"/>
+<path d="M60 86L159 169L111 211V45L159 87L60 170" fill="none" stroke="#FFDB44" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M161 118V138M185 100V156M209 118V138" fill="none" stroke="#FFDB44" stroke-width="13" stroke-linecap="round"/>
 </svg>

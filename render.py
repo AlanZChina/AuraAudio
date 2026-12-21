@@ -105,13 +105,13 @@ def headphones():
   box(p,(.021,-.487,.012),(.064,.029,.212),.014,black)
   box(p,(.021,-.504,.012),(.045,.012,.178),.005,silver)
   ball(p,(.022,-.466,-.185),(.016,.011,.016),led)
-names=['headphones','in-ear','speaker','sound','buds','hooks','xm5','xm4','xm6','wf5','pro','air','max','qc','d32']
+names=['headphones','in-ear','speaker','sound','buds','hooks','xm5','xm4','xm6','wf5','pro','air','max','qc','d32','ch720','ch520','studio','wf4','linkbuds','openrun']
 palette=[(.47,.55,.62),(.054,.065,.084),(.88,.712,.485),(.08,.54,.34),(.11,.31,.78),(.46,.26,.74),(.86,.24,.35),(.95,.37,.055)]
 def render(i,cols):
  for o in list(sc.objects):
   if o.type not in ('LIGHT','CAMERA'):b.data.objects.remove(o,do_unlink=True)
  sc.world.color=(.38,.42,.5);cam.location=(5,-12,3.5);aim(cam)
- [headphones,lambda:apple(True,True),speaker,sound,sonybud,hooks,lambda:wh(5),lambda:wh(4),lambda:wh(6),sonybud,lambda:apple(True),lambda:apple(False),maxphones,qc,d32][i]()
+ [headphones,lambda:apple(True,True),speaker,sound,sonybud,hooks,lambda:wh(5),lambda:wh(4),lambda:wh(6),sonybud,lambda:apple(True),lambda:apple(False),maxphones,qc,d32,lambda:overear(0),lambda:overear(1),lambda:overear(2),wf4,linkbuds,openrun][i]()
  b.context.view_layer.update()
  pts=[cam.matrix_world.inverted()@o.matrix_world@Vector(v) for o in sc.objects if o.type in ('MESH','CURVE') for v in o.bound_box]
  lo=[min(p[j] for p in pts) for j in range(2)];hi=[max(p[j] for p in pts) for j in range(2)]
@@ -126,7 +126,7 @@ def render(i,cols):
    b.data.materials.get('Woven').node_tree.nodes.get('Principled BSDF').inputs['Base Color'].default_value=(*(palette[c] if c else (.244,.156,.081)),1)
   if i==9 and not c:body.node_tree.nodes.get('Principled BSDF').inputs['Base Color'].default_value=(.026,.028,.032,1)
   for m in [surface,shell]:
-   rgb=palette[c] if c else ((.022,.025,.032) if i in (6,7,8,9,4,13) else (.61,.654,.698))
+   rgb=palette[c] if c else ((.022,.025,.032) if i in (6,7,8,9,4,13,15,16,17,18,20) else (.61,.654,.698))
    m.node_tree.nodes.get('Principled BSDF').inputs['Base Color'].default_value=(*(v*(.67 if m==surface else 1) for v in rgb),1)
   if turn:
    from mathutils import Matrix
@@ -319,14 +319,58 @@ def d32():
  for j in range(6):box(None,((j-2.5)*.26,-.77,-.537),(.243,.13,.085),.021,gold)
  for s in [-1,1]:box(None,(s*1.04,0,-.728),(.31,.73,.125),.033,rubber)
 
+def overear(model):
+ root=group(rot=(.08,.11,-.46 if model!=2 else -.36))
+ band(root,-1.64,1.64,1.04,1.17,.218,.077,shell)
+ band(root,-.93,.93,.98,1.1,.196,.079,pad)
+ for s in (-1,1):
+  p=group((s*.942,0,-.49),(.08,.235,0 if s==1 else pi),root)
+  p.scale=(1,1.19 if model==0 else 1.15,1.13 if model==0 else .94)
+  ring(p,[(-.14,0),(-.145,.86),(-.126,.97),(-.09,1),(.051,1),(.116,.97),(.162,.91),(.197,.82),(.218,.78),(.218,0)],shell)
+  ring(p,[(-.139,.91),(-.195,1),(-.282,1),(-.362,.932),(-.394,.76),(-.385,.65),(-.302,.56),(-.14,.51)],pad,.008)
+  ring(p,[(-.169,0),(-.17,.558)],hole)
+  ring(p,[(.214,.8),(.229,.78)],black)
+  ring(p,[(.225,.775),(.25,.744),(.262,.715),(.27,0)],surface)
+  box(root,(1.037*s,0,.115),(.155,.397,.594),.072,shell)
+  box(root,(1.037*s,0,.295),(.157,.399,.018),.008,black)
+  if model==2:
+   cyl(p,(.275,0,0),.292,.036,body,(0,pi/2,0))
+   cyl(p,(.293,0,0),.271,.016,shell,(0,pi/2,0))
+   tube(p,[(.305,.116*cos(j*pi/24),.116*sin(j*pi/24)-.035) for j in range(49)],.023,silver)
+   tube(p,[(.305,-.116,-.028),(.305,-.116,.191)],.024,silver)
+  else:
+   tube(p,[(.092,.438*cos(t*.022),.571*sin(t*.022)) for t in range(16,128)],.045,shell)
+   if model==0:box(p,(.256,0,.367),(.026,.063,.13),.012,rubber)
+   for j in range(3):box(p,(0,-.197+j*.106,-.579),(.061,.075,.07),.023,rubber)
+def wf4():
+ for s in (-1,1):
+  p=group((.69*s,0,.16*s),(.02,.38*s,-s*.45))
+  cyl(p,(-s*.43,0,-.11),.223,.344,rubber,(0,pi/2,0),.053)
+  ball(p,(0,0,0),(.452,.43,.524),shell)
+  cyl(p,(0,-.269,.072),.404,.249,shell,(pi/2,0,0),.095)
+  cyl(p,(0,-.397,.072),.365,.047,rubber,(pi/2,0,0),.022)
+  cyl(p,(0,-.42,.072),.35,.036,surface,(pi/2,0,0),.017)
+  for rad,depth,material in [(.128,.0,gold),(.089,.024,hole),(.049,.042,gold)]:
+   cyl(p,(-s*.227,-.314-depth,-.329),rad,.114,material,(pi/2,0,0),.012)
+def linkbuds():
+ cam.location=(1,-12,1);aim(cam)
+ for s in (-1,1):
+  p=group((s*.647,0,0))
+  ball(p,(.208*s,-.076,.171),(.388,.315,.388),gloss)
+  tube(p,[(.208*s+.163*cos(a*.1),0,.437+.176*sin(a*.1)) for a in range(32)],.032,body)
+  for rad,thick,y,m in [(.252,.126,.033,shell),(.171,.044,-.065,silver),(.129,.019,-.062,black)]:
+   tube(p,[(-.194*s+rad*cos(a*pi/40),y,-.188+rad*sin(a*pi/40)) for a in range(81)],thick,m)
+  ball(p,(.12*s,-.38,.078),(.033,.025,.03),hole)
+def openrun():
+ cam.location=(6,-10,6);aim(cam)
+ tube(None,[(1.12*cos(a*pi/74),1.414*sin(a*pi/74),.057) for a in range(75)],.044,surface)
+ for s in (-1,1):
+  p=group((s*1.12,0,0))
+  box(p,(0,-.31,.052),(.181,.735,.321),.09,shell)
+  tube(p,[(0,-.968+.44*cos(a*pi/70),.028+.562*sin(a*pi/70)) for a in range(76)],.074,shell)
+  box(p,(-s*.038,-1.375,-.092),(.219,.326,.522),.109,shell)
+  cyl(p,(.103*s,-1.375,-.087),.107,.079,rubber,(0,pi/2,0))
+  for j in range(5):box(p,(.092*s,-.368+j*.036,.054),(.006,.017,.059),.003,silver)
+
 for x in sys.argv[sys.argv.index('--')+1:]:
  i,c=x.split(':');turn=c=='spin';c='0' if turn else c;render(int(i),range(8) if c=='all' else map(int,c))
-
-
-
-
-
-
-
-
-

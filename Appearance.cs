@@ -8,7 +8,7 @@ using Microsoft.Win32;
 
 public partial class Aura
 {
-    static readonly string[] shapes = { "headphones", "in-ear", "speaker", "sound", "buds", "hooks", "xm5", "xm4", "xm6", "wf5", "pro", "air", "max", "qc", "d32" };
+    static readonly string[] shapes = { "headphones", "in-ear", "speaker", "sound", "buds", "hooks", "xm5", "xm4", "xm6", "wf5", "pro", "air", "max", "qc", "d32","ch720","ch520","studio","wf4","linkbuds","openrun" };
     static readonly string[] colors = { "#B9C5CB", "#353B49", "#F2E5CF", "#63BC95", "#679CEE", "#B59BE4", "#ED909F", "#E7A353" };
     const string Tint = @"Software\AuraAudio\Colors";
     int shape, shade;
@@ -53,7 +53,7 @@ public partial class Aura
     void RenderPicker()
     {
         Models.Children.Clear(); Swatches.Children.Clear();
-        foreach (int n in new[] { 6, 7, 8, 9, 13, 10, 11, 12, 14, 0, 1, 4, 5, 2, 3 })
+        foreach (int n in new[] { 6,7,8,15,16,9,18,10,11,12,13,17,19,20,14,0,1,4,5,2,3 })
         {
             var box = new StackPanel();
             box.Children.Add(Picture(n, shade, 74));
@@ -64,7 +64,7 @@ public partial class Aura
         for (int i = 0; i < colors.Length; i++)
         {
             int c = i;
-            var sw = new Button { Background = Paint(i == 0 ? "#E8EBEF" : colors[i]), Content = i == 0 ? (shade == 0 ? "↺ ✓" : "↺") : i == shade ? "✓" : "", Foreground = i == 1 ? Brushes.White : Brushes.Black, Width = 38, Height = 35, Padding = new Thickness(0), Margin = new Thickness(6, 0, 6, 0), ToolTip = colors[i] };
+            var sw = new Button { Background = Paint(i == 0 ? "#E8EBEF" : colors[i]), Content = i == 0 ? (shade == 0 ? "◐ ✓" : "◐") : i == shade ? "✓" : "", Foreground = i == 1 ? Brushes.White : Brushes.Black, Width = 38, Height = 35, Padding = new Thickness(0), Margin = new Thickness(6, 0, 6, 0), ToolTip = colors[i] };
             sw.Click += (_, _) => { shade = c; RenderPicker(); }; Swatches.Children.Add(sw);
         }
     }

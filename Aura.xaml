@@ -36,9 +36,9 @@
 <TextBlock Text="Easy Sound   ·   by EZTECH" FontWeight="SemiBold" FontSize="11" Foreground="{DynamicResource ZA6A6AE}" Margin="12,3,0,28"/><TextBlock Text="{DynamicResource 音频设备}" Style="{StaticResource small}" Margin="12,0,0,12"/><CheckBox Name="Only" Margin="12,0,12,17" Content="{DynamicResource 仅显示已连接}" Click="Refresh"/>
 </StackPanel>
 <StackPanel DockPanel.Dock="Bottom">
-<Button Click="RadioDetails" Margin="4,0,4,10" HorizontalContentAlignment="Stretch" Padding="13,12"><DockPanel><TextBlock DockPanel.Dock="Right" Text="›" FontSize="20" Foreground="{DynamicResource ZFFDA41}"/><StackPanel><TextBlock Text="{DynamicResource 蓝牙硬件}" Style="{StaticResource small}"/><TextBlock Name="MiniAdapter" FontWeight="SemiBold" Margin="0,4,0,0"/></StackPanel></DockPanel></Button>
-<Button Content="{DynamicResource 连接或配对设备   ↗}" Click="Bluetooth" Background="Transparent" HorizontalContentAlignment="Left"/>
-<Button Content="{DynamicResource 系统声音设置   ↗}" Click="Sound" Background="Transparent" HorizontalContentAlignment="Left"/>
+<Button Click="RadioDetails" Margin="4,0,4,10" HorizontalContentAlignment="Stretch" Padding="13,12"><DockPanel><StackPanel><TextBlock Text="{DynamicResource 蓝牙硬件}" Style="{StaticResource small}"/><TextBlock Name="MiniAdapter" FontWeight="SemiBold" Margin="0,4,0,0"/></StackPanel></DockPanel></Button>
+<Button Content="{DynamicResource 添加蓝牙设备}" Click="Bluetooth" Background="Transparent" HorizontalContentAlignment="Left"/>
+<Button Content="{DynamicResource 声音设置}" Click="Sound" Background="Transparent" HorizontalContentAlignment="Left"/>
 <Separator Margin="10,10,10,18" Opacity=".4"/>
 <CheckBox Name="Start" Margin="12,0" Click="Startup" Content="{DynamicResource 登录后在托盘启动}"/>
 </StackPanel>
@@ -47,19 +47,19 @@
 </Border>
 <StackPanel Name="MainPane" Grid.Column="1" Margin="30,23">
 <DockPanel Margin="0,0,0,18">
-<Button Click="ToTray" DockPanel.Dock="Right" Background="{DynamicResource Z2B2B2F}" Margin="7,0,0,0" Padding="11,8" AutomationProperties.Name="Close"><Path Stroke="{DynamicResource ZD4D4DD}" StrokeThickness="1.6" Data="M1,1L11,11 M11,1L1,11"/></Button>
-<Button Click="Minimize" DockPanel.Dock="Right" Background="{DynamicResource Z2B2B2F}" Margin="15,0,0,0" Padding="11,8" AutomationProperties.Name="Minimize"><Path Stroke="{DynamicResource ZD4D4DD}" StrokeThickness="1.6" Data="M0,6H12"/></Button><Button DockPanel.Dock="Right" Background="{DynamicResource Z2B2B2F}" Margin="8,0,0,0" Padding="11,7" Name="LanguageButton" Click="OpenLanguages"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE774;" VerticalAlignment="Center" Margin="0,0,6,0"/><TextBlock Text="{Binding ElementName=Languages,Path=SelectedItem.Content}"/><TextBlock Text="  ▾"/></StackPanel></Button><ComboBox DockPanel.Dock="Right" Name="Languages" Width="1" Height="1" Focusable="False" MinWidth="0"><ComboBoxItem Name="SystemOption"/><ComboBoxItem Content="简体中文"/><ComboBoxItem Content="English"/><ComboBoxItem Content="Bahasa Indonesia"/></ComboBox><Button Name="ThemeButton" DockPanel.Dock="Right" Click="ToggleTheme" Margin="8,0,0,0" Background="{DynamicResource Z2B2B2F}" ToolTip="{DynamicResource 外观模式}"/>
-<Button DockPanel.Dock="Right" Content="{DynamicResource 刷新}" Click="Refresh" Background="{DynamicResource Z2B2B2F}"/><Border Background="Transparent" MouseLeftButtonDown="Drag"><TextBlock Text="{DynamicResource 蓝牙音质设置}" FontSize="24" FontWeight="SemiBold" VerticalAlignment="Center"/></Border></DockPanel>
+<Button Click="Minimize" DockPanel.Dock="Right" Background="{DynamicResource Z2B2B2F}" Margin="7,0,0,0" Padding="11,8" AutomationProperties.Name="Close"><Path Stroke="{DynamicResource ZD4D4DD}" StrokeThickness="1.6" Data="M1,1L11,11 M11,1L1,11"/></Button>
+<Button Click="Minimize" DockPanel.Dock="Right" Background="{DynamicResource Z2B2B2F}" Margin="15,0,0,0" Padding="11,8" AutomationProperties.Name="Minimize"><Path Stroke="{DynamicResource ZD4D4DD}" StrokeThickness="1.6" Data="M0,6H12"/></Button><Button DockPanel.Dock="Right" Background="{DynamicResource Z2B2B2F}" Margin="8,0,0,0" Padding="11,7" Name="LanguageButton" Click="OpenLanguages"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE774;" VerticalAlignment="Center" Margin="0,0,6,0"/><TextBlock Text="{Binding ElementName=Languages,Path=SelectedItem.Content}"/></StackPanel></Button><ComboBox DockPanel.Dock="Right" Name="Languages" Width="1" Height="1" Focusable="False" MinWidth="0"><ComboBoxItem Name="SystemOption"/><ComboBoxItem Content="简体中文"/><ComboBoxItem Content="English"/><ComboBoxItem Content="Bahasa Indonesia"/></ComboBox><Button Padding="10,8" Name="ThemeButton" DockPanel.Dock="Right" Click="ToggleTheme" Margin="8,0,0,0" Background="{DynamicResource Z2B2B2F}" ToolTip="{DynamicResource 外观模式}"/>
+<Button DockPanel.Dock="Right" Content="{DynamicResource 刷新}" Click="Refresh" Padding="11,8" Background="{DynamicResource Z2B2B2F}"/><Button DockPanel.Dock="Right" Margin="0,0,8,0" Name="QuickFull" Click="DirectFull" Background="{DynamicResource Z2B2B2F}" Padding="11,8"><StackPanel Orientation="Horizontal"><Path Stroke="{DynamicResource ZF8F8F8}" StrokeThickness="1.6" Data="M0,5V0H5 M10,0H15V5 M15,10V15H10 M5,15H0V10" VerticalAlignment="Center"/><TextBlock Margin="8,0,0,0" Text="{DynamicResource 全屏}"/></StackPanel></Button><Border Background="Transparent" MouseLeftButtonDown="Drag"><Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left" Margin="0,0,9,0"><TextBlock Text="{DynamicResource 蓝牙音质设置}" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center"/></Viewbox></Border></DockPanel>
 <Border CornerRadius="25" Height="210" ClipToBounds="True">
 <Border.Background><LinearGradientBrush StartPoint="0,1" EndPoint="1,0"><GradientStop Color="{DynamicResource HeaderColor}"/><GradientStop Color="{DynamicResource HeaderColor}" Offset=".51"/><GradientStop Color="{DynamicResource HeaderEnd}" Offset="1"/></LinearGradientBrush></Border.Background>
 <Grid>
 <Canvas HorizontalAlignment="Right" Width="252" Height="210" Background="Transparent" MouseLeftButtonUp="ChooseKind" Cursor="Hand" Name="Art"/>
-<StackPanel Margin="28,18,255,0">
+<Border Name="LeftCard" Padding="28,18,0,0" Margin="0,0,252,0" Background="Transparent" Cursor="Hand" MouseLeftButtonUp="DirectFull" ToolTip="{DynamicResource 点击全屏}"><StackPanel>
 <StackPanel Orientation="Horizontal"><Path Stroke="{DynamicResource ZFFDA41}" StrokeThickness="1.6" Data="M0,4L10,12L5,16V0L10,4L0,12" VerticalAlignment="Center"/><TextBlock Text="Bluetooth   /   A2DP" Margin="8,0" Foreground="{DynamicResource ZFFDA41}" FontWeight="SemiBold" FontSize="13"/></StackPanel>
 <TextBlock Name="TitleText" FontSize="32" FontWeight="SemiBold" Margin="0,7,0,9" TextTrimming="CharacterEllipsis"/>
 <StackPanel Orientation="Horizontal"><Button Name="Kind" Click="ChooseKind" Padding="10,4" Background="{DynamicResource Z2B2B2F}" Content=""/><TextBlock Name="State" Margin="12,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource ZE0E0E4}"/></StackPanel>
-<TextBlock Name="Supported" Margin="0,12,0,2" Foreground="{DynamicResource ZC9C9D1}" TextTrimming="CharacterEllipsis"/><StackPanel Orientation="Horizontal" Name="Wave" Cursor="Hand" Background="Transparent" MouseLeftButtonUp="OpenPlayer" Height="46" Margin="0,4,0,0"/>
-</StackPanel>
+<TextBlock Name="Supported" Margin="0,12,0,2" Foreground="{DynamicResource ZC9C9D1}" TextTrimming="CharacterEllipsis"/><StackPanel Orientation="Horizontal" Margin="0,4,0,0"><StackPanel Orientation="Horizontal" Name="Wave" Height="44"/><TextBlock Text="{DynamicResource 点击全屏}" FontSize="12" VerticalAlignment="Center" Margin="12,0,0,0" Foreground="{DynamicResource ZB8B8BE}"/></StackPanel>
+</StackPanel></Border>
 </Grid></Border>
 <Border Style="{StaticResource card}" Margin="0,13">
 <UniformGrid Columns="3">
@@ -69,12 +69,12 @@
 </UniformGrid></Border>
 <Border Style="{StaticResource card}">
 <StackPanel>
-<DockPanel><Button DockPanel.Dock="Right" Name="Advanced" Click="Config" Content="{DynamicResource 高级设置  ↗}" Padding="11,6"/><TextBlock Text="{DynamicResource 编码偏好}" FontSize="17" FontWeight="SemiBold"/></DockPanel>
+<DockPanel><Button DockPanel.Dock="Right" Name="Advanced" Click="Config" Content="{DynamicResource 驱动设置}" Padding="11,6"/><TextBlock Text="{DynamicResource 编码偏好}" FontSize="17" FontWeight="SemiBold"/></DockPanel>
 <StackPanel Orientation="Horizontal" Name="Choices" Margin="0,9,0,3"/><StackPanel Name="Hz" Orientation="Horizontal" Margin="0,0,0,6"/>
 <DockPanel><Button DockPanel.Dock="Right" Name="Reconnect" Content="" Margin="8,0,0,0" Click="Connect"/><Button DockPanel.Dock="Right" Name="Save" Background="#FFD73D" Foreground="#101011" Content="{DynamicResource 保存偏好}" Click="Apply"/><TextBlock Name="Note" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" Style="{StaticResource small}"/></DockPanel>
 </StackPanel></Border>
 <Button Name="NowBtn" Click="OpenPlayer" HorizontalContentAlignment="Stretch" Padding="18,9" Margin="0,13,0,0" Background="{DynamicResource Z242425}">
-<DockPanel><TextBlock DockPanel.Dock="Right" Text="›" FontSize="23" VerticalAlignment="Center"/><TextBlock DockPanel.Dock="Left" Text="♫" FontSize="21" VerticalAlignment="Center" Foreground="{DynamicResource ZFFDA41}" Margin="0,0,12,0"/>
+<DockPanel><TextBlock DockPanel.Dock="Left" Text="♫" FontSize="21" VerticalAlignment="Center" Foreground="{DynamicResource ZFFDA41}" Margin="0,0,12,0"/>
 <StackPanel><TextBlock Text="{DynamicResource 正在播放}" FontSize="11" Foreground="{DynamicResource ZFFDA41}"/><TextBlock Name="MiniSong" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/></StackPanel></DockPanel></Button>
 <TextBlock Name="Footer" Style="{StaticResource small}" Margin="3,10,0,0" FontSize="12"/>
 </StackPanel>
@@ -90,11 +90,11 @@
 <TextBlock Name="Detail" HorizontalAlignment="Center" Margin="0,9,0,0" Style="{StaticResource small}" TextTrimming="CharacterEllipsis" MaxWidth="305"/>
 </StackPanel></Border></Border>
 <Border Name="Editor" Grid.ColumnSpan="2" Background="#8A040405" Visibility="Collapsed">
-<Border Padding="26" Width="740" CornerRadius="26" Background="{DynamicResource Z2B2B2F}" HorizontalAlignment="Center" VerticalAlignment="Center">
+<Border Padding="26" Width="934" CornerRadius="26" Background="{DynamicResource Z2B2B2F}" HorizontalAlignment="Center" VerticalAlignment="Center">
 <StackPanel>
 <DockPanel><Button DockPanel.Dock="Right" Name="ResetIcon" Click="EndEdit" Content="{DynamicResource 自动识别}"/><TextBlock FontSize="22" FontWeight="SemiBold" Text="{DynamicResource 设备外观}"/></DockPanel>
 <TextBlock Name="EditName" Margin="0,0,0,12" TextTrimming="CharacterEllipsis" Style="{StaticResource small}"/>
-<UniformGrid Name="Models" Columns="5" Rows="3"/>
+<UniformGrid Name="Models" Columns="7" Rows="3"/>
 <TextBlock Margin="6,16,0,10" Text="{DynamicResource 颜色}"/>
 <StackPanel Name="Swatches" Orientation="Horizontal"/>
 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0"><Button Name="CancelEdit" Click="EndEdit" Background="{DynamicResource Z39393C}" Content="{DynamicResource 取消}"/><Button Click="EndEdit" Background="#FFD73D" Foreground="#101011" Content="{DynamicResource 完成}" Margin="8,0,0,0"/></StackPanel>
@@ -118,13 +118,13 @@
 <Grid>
 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
 <DockPanel Name="PlayerHeader" Background="Transparent" MouseLeftButtonDown="Drag">
-<Button DockPanel.Dock="Left" Click="Back" Background="#2F3034" Foreground="White" Content="‹   EZ Sound" FontWeight="SemiBold"/>
+<Button DockPanel.Dock="Left" Click="Back" Background="#2F3034" Foreground="White" Content="EZ Sound" FontWeight="SemiBold"/>
 <Button Click="Full" Name="FullBtn" Background="#2F3034" Foreground="White" DockPanel.Dock="Right" Content="{DynamicResource 全屏}"/>
-<Button DockPanel.Dock="Right" Click="Lrc" Background="#2F3034" Foreground="White" Margin="0,0,10,0" Content="{DynamicResource 导入歌词}"/>
+<CheckBox Name="AutoLrc" DockPanel.Dock="Right" Foreground="White" MinWidth="144" VerticalAlignment="Center" Margin="6,0,14,0" Content="{DynamicResource 自动歌词}" ToolTip="{DynamicResource 开启后，仅在播放页向 LRCLIB 发送歌名和歌手。}" Click="ChangeAuto"/><Button DockPanel.Dock="Right" Click="Lrc" Background="#2F3034" Foreground="White" Margin="0,0,10,0" Content="{DynamicResource 导入歌词}"/>
 <Button Click="Cycle" HorizontalAlignment="Center" Background="#27251A"><StackPanel Orientation="Horizontal"><TextBlock Text="◈  " Foreground="#FFD537"/><TextBlock Name="ModeText" Foreground="#FFD537"/><TextBlock Margin="12,0,0,0" Text="{DynamicResource 切换动效}" Foreground="#C2BFAA"/></StackPanel></Button>
 </DockPanel>
 <local:Visualizer Grid.Row="1" x:Name="Scene" Margin="0,12" ClipToBounds="True" Cursor="Hand"/>
-<TextBlock Grid.Row="2" Name="Lyric" Foreground="#FFD834" FontSize="23" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap" MaxHeight="76" Margin="0,0,0,20"/>
+<StackPanel Grid.Row="2" Margin="0,0,0,14"><TextBlock Name="Lyric" Foreground="#FFD834" FontSize="23" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap" MaxHeight="76" Margin="0,0,0,5"/><TextBlock Name="Following" FontSize="16" Foreground="#B4B4BF" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis"/></StackPanel>
 <Border Name="PlayerControls" Grid.Row="3" CornerRadius="23" Padding="24,16" Background="#19191B">
 <DockPanel>
 <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
@@ -134,16 +134,33 @@
 </StackPanel>
 <StackPanel Margin="0,0,30,0"><TextBlock Text="{DynamicResource 正在播放}" FontSize="12" Foreground="#FFD739"/><TextBlock Name="TrackName" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" FontSize="23" Margin="0,2"/><TextBlock Name="Artist" Foreground="#C9CBD1" TextTrimming="CharacterEllipsis" Style="{StaticResource small}"/></StackPanel>
 </DockPanel></Border></Grid></Border>
-<Border Name="LangPopup" Grid.ColumnSpan="2" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="0,68,116,0" Background="{DynamicResource Z2A2A2E}" BorderBrush="{DynamicResource Z48484C}" BorderThickness="1" CornerRadius="18" Padding="7" Visibility="Collapsed">
+<Grid Name="SoundPanel" Visibility="Collapsed" Grid.ColumnSpan="2" Background="#99000000">
+<Grid.Resources>
+<Style TargetType="Slider">
+<Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Slider">
+<Grid Background="Transparent">
+<Border x:Name="rail" Background="{DynamicResource Z56565C}" Height="4" CornerRadius="2" Opacity=".52"/>
+<Track x:Name="PART_Track" Orientation="{TemplateBinding Orientation}">
+<Track.DecreaseRepeatButton><RepeatButton Command="Slider.DecreaseLarge" Opacity="0"/></Track.DecreaseRepeatButton>
+<Track.Thumb><Thumb Width="19" Height="19" Cursor="Hand"><Thumb.Template><ControlTemplate TargetType="Thumb"><Ellipse Fill="#FFDA41" Stroke="#55786321"><Ellipse.Effect><DropShadowEffect ShadowDepth="1" BlurRadius="4" Opacity=".28"/></Ellipse.Effect></Ellipse></ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+<Track.IncreaseRepeatButton><RepeatButton Command="Slider.IncreaseLarge" Opacity="0"/></Track.IncreaseRepeatButton>
+</Track></Grid>
+<ControlTemplate.Triggers><Trigger Property="Orientation" Value="Vertical"><Setter TargetName="rail" Property="Height" Value="Auto"/><Setter TargetName="rail" Property="Width" Value="4"/></Trigger></ControlTemplate.Triggers>
+</ControlTemplate></Setter.Value></Setter></Style>
+</Grid.Resources>
+<Border Style="{StaticResource card}" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="30,24" Width="744">
+<StackPanel>
+<DockPanel><Button DockPanel.Dock="Right" Click="EndSound" Content="{DynamicResource 完成}" Background="#FFDB40" Foreground="#181818"/><TextBlock FontWeight="SemiBold" FontSize="23" Text="{DynamicResource 声音设置}"/></DockPanel>
+<DockPanel Margin="0,18,0,22"><TextBlock Text="{DynamicResource 音量}" FontWeight="SemiBold"/><TextBlock Name="VolText" DockPanel.Dock="Right" Margin="12,0,0,0"/><Slider Name="Volume" Margin="16,0,0,0" Maximum="100"/></DockPanel>
+<DockPanel><CheckBox Name="Bypass" Width="175" DockPanel.Dock="Right" Content="{DynamicResource 对比原声}" Click="CurveChange"/><TextBlock FontWeight="SemiBold" FontSize="18" Text="{DynamicResource 均衡器}"/></DockPanel>
+<Border Background="{DynamicResource Z2B2B2F}" Margin="0,12" CornerRadius="16" Padding="12,8">
+<StackPanel><Grid Height="88"><Path Stroke="{DynamicResource Z56565C}" StrokeDashArray="3 4" Data="M0,44 H660"/><Path Name="Response" Stroke="{DynamicResource ZFFDA41}" StrokeThickness="2.6"/></Grid>
+<UniformGrid Name="EqSliders" Columns="5"/></StackPanel></Border>
+<StackPanel Name="Presets" Orientation="Horizontal"/>
+<TextBlock Text="{DynamicResource 均衡器只作用于本地试听，使用 Windows 默认输出，不影响其他应用。}" TextWrapping="Wrap" Style="{StaticResource small}" Margin="0,16"/>
+<DockPanel><Button DockPanel.Dock="Right" Click="Export" Content="{DynamicResource 导出曲线}"/><Button Click="Listen" Content="{DynamicResource 试听文件}"/><Button Click="StopListen" Margin="8,0" Content="{DynamicResource 停止}"/><TextBlock Name="FileLabel" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/></DockPanel>
+</StackPanel></Border></Grid><Border Name="LangPopup" Grid.ColumnSpan="2" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="0,68,116,0" Background="{DynamicResource Z2A2A2E}" BorderBrush="{DynamicResource Z48484C}" BorderThickness="1" CornerRadius="18" Padding="7" Visibility="Collapsed">
 <Border.Effect><DropShadowEffect BlurRadius="25" Opacity=".4" ShadowDepth="8"/></Border.Effect>
 <StackPanel Name="LangList" Width="190"/>
 </Border>
 </Grid></Viewbox></Window>
-
-
-
-
-
-
-
-

@@ -9,11 +9,11 @@ Windows 11 x64 · 简体中文 / English / Bahasa Indonesia · 免费开源 / Fr
 
 ## Windows Bluetooth audio
 
-EZ Sound is a free Windows audio control app, not a driver or codec license. Open Bluetooth hardware to see the controller version, driver version and codec information when available. A Bluetooth version alone does not determine codec support. Click Now Playing to control the Windows media session and load a local timed LRC file. Effects use short in-memory WASAPI output samples. The app does not write recordings or upload song metadata. Use F11 or Esc to switch full screen. A player must publish metadata and commands to Windows.
+EZ Sound is a free Windows audio control app, not a driver or codec license. Open Bluetooth hardware to see the controller version, driver version and codec information when available. A Bluetooth version alone does not determine codec support. Click Now Playing to control the Windows media session and load a local timed LRC file. Effects use short in-memory WASAPI output samples. Audio stays in memory. Auto lyrics is on by default in the music view. It sends the track title and artist to [LRCLIB](https://lrclib.net/docs). Turn it off in the player for local LRC only. Sound settings adjusts device volume. The five-band EQ applies to local file previews on the default output and can export Equalizer APO settings. Use F11 or Esc to switch full screen. A player must publish metadata and commands to Windows.
 
 ## Quick start
 
-Install the MSI or run the portable EXE. The installer replaces Aura Audio 0.2 or EC Sound 0.3. Quit any portable copy separately. The app follows your system language by default. Use the globe menu to switch languages. Select a paired classic Bluetooth audio device, click its picture and choose a design and finish. Reconnecting temporarily interrupts audio. EZ Sound does not switch the Windows default output.
+Install the MSI or run the portable EXE. The installer replaces Aura Audio 0.2, EC Sound 0.3 or EZ Sound 0.4. Quit any portable copy separately. The app follows your system language by default. Use the globe menu to switch languages. Select a paired classic Bluetooth audio device, click its picture and choose a design and finish. Reconnecting temporarily interrupts audio. EZ Sound does not switch the Windows default output.
 
 The app is free. Codec controls require a separate [Alternative A2DP Driver](https://www.bluetoothgoodies.com/a2dp/) installation and appropriate license. Only version 1.9.0.1 is enabled for writes. This preview is unsigned. To quit, right-click its tray icon. Startup at sign-in can be disabled in the sidebar.
 
@@ -23,15 +23,17 @@ The app is free. Codec controls require a separate [Alternative A2DP Driver](htt
 
 - 左侧蓝牙硬件显示系统报告的 HCI、LMP 与驱动版本。蓝牙版本与音频编码分开显示。独立 USB 发射器及部分多适配器系统可能无法提供完整信息。
 - 默认颜色的设备图可随鼠标水平移动查看不同角度。点击图片可选款式和颜色。
-- 点击正在播放进入音乐页。点击画面切换频谱、流光、气泡、光环、钢琴。F11 切换全屏，Esc 返回。媒体信息及可用按键取决于 Windows 当前媒体会话，不一定是当前选中设备发出的声音。
-- 可载入本地 UTF-8 LRC 时间轴歌词，切换歌曲后清除。同步依赖播放器报告进度。可视化在内存分析设备输出，断开时可回退到系统默认输出。主界面读取电平，托盘隐藏时停止采样。不录制音频文件或上传歌曲信息。
+- 点击正在播放进入音乐页。点击刷新左边的全屏按钮、设备卡片左侧文字区或按 F11 可直接全屏。点击画面切换频谱、流光、气泡、光环、钢琴。F11 切换全屏，Esc 返回。媒体信息及可用按键取决于 Windows 当前媒体会话，不一定是当前选中设备发出的声音。
+- 可载入本地 UTF-8 LRC 时间轴歌词，切换歌曲后清除。同步依赖播放器报告进度。可视化在内存分析设备输出，断开时可回退到系统默认输出。最小化时停止采样，不保存音频。
+- 播放页默认开启自动歌词，会把歌名和歌手发送至 [LRCLIB](https://lrclib.net/docs)，按时长辅助筛选。缺失或匹配失败时保持空白。关闭自动歌词即可仅用本地文件。
+- 声音设置可调所选设备音量。五段均衡器按设备保存，限本地文件试听，走默认输出。可导出 Equalizer APO 配置文本。不会自动更改系统均衡器或其他应用的音色。
 
 
 - MSI 安装到当前用户目录，在桌面或开始菜单打开。登录后默认在托盘启动，可在左下角关闭。便携版直接运行，开启自启后请保留原路径。
 - 左侧列出已配对的经典蓝牙 A2DP 输出设备。首次配对使用 Windows 设置。选中设备后点击立即连接或立即重连，只操作目标立体声音频端点。重连会打断当前音频，不会切换系统默认输出。若失败请使用系统蓝牙设置。窗口打开时约每三秒检查连接状态，新增设备可点刷新。
-- 打开“仅显示已连接”筛选设备。点击耳机图片或类型标签，选择 9 种型号示意或 6 种通用造型，以及默认外观或 7 种配色，点完成后按设备保存在本机。自动识别可还原默认外观。右上角地球图标可切换语言。
+- 打开“仅显示已连接”筛选设备。点击耳机图片或类型标签，选择 15 种型号示意或 6 种通用造型，以及默认外观或 7 种配色，点完成后按设备保存在本机。自动识别可还原默认外观。右上角地球图标可切换语言。
 - 选择设备支持的编码和 LDAC 采样率，点“保存并连接”，播放音乐后核对。也可仅保存偏好。记好原选项，恢复时重新选择并保存。高级设置打开单独安装的驱动配置工具。
-- 关闭窗口后留在托盘，右键退出。升级、卸载或移走便携版前请先退出。便携版请先关闭登录启动。卸载不会重置第三方驱动偏好。
+- 关闭窗口时最小化，右键退出。升级、卸载或移走便携版前请先退出。便携版请先关闭登录启动。卸载不会重置第三方驱动偏好。
 
 ## 范围与限制
 
@@ -57,18 +59,17 @@ dotnet tool install --global wix --version 5.0.2
 
 ## Art / 图标
 
-The 120 transparent PNG stills and 195 turntable frames are generated locally with Blender 5.1 and Cycles. To render all models and finishes from the source directory, run the following command with Blender on PATH. No Blender installation is needed to run EZ Sound.
+The 168 transparent PNG stills and 273 turntable frames are generated locally with Blender 5.1 and Cycles. To render all models and finishes from the source directory, run the following command with Blender on PATH. No Blender installation is needed to run EZ Sound.
 
 ~~~text
-blender -b --factory-startup -P render.py -- 0:all 1:all 2:all 3:all 4:all 5:all 6:all 7:all 8:all 9:all 10:all 11:all 12:all 13:all 14:all
+blender -b --factory-startup -P render.py -- 0:all 1:all 2:all 3:all 4:all 5:all 6:all 7:all 8:all 9:all 10:all 11:all 12:all 13:all 14:all 15:all 16:all 17:all 18:all 19:all 20:all
 ~~~
 
 语言表为 Languages.txt，各行按简体中文、英语、印尼语排列。程序沿用旧版注册表名称和仓库地址以便升级。
 
-EZ Sound matches device names locally. The illustrations are original approximations, not manufacturer models. Product names identify compatible device families only. Device names can be changed and some model generations look alike. Click the image to override the choice. The animated bars use local output peak levels, with no audio recording.
+EZ Sound matches device names locally. The illustrations are original approximations, not manufacturer models. Product names identify compatible device families only. Device names can be changed and some model generations look alike. Click the image to override the choice. The animated bars use local output spectra or peak levels, with no audio recording.
 
-设备名匹配示例包括 Sony WH-1000XM4 / XM5 / XM6、WF-1000XM5、Apple AirPods / Pro / Max、Bose QC Ultra Earbuds 和 Edifier D32。仅按名称匹配系列，不识别每一代或实际机身颜色。图形为自行建模示意。电平条读取系统输出峰值，不录音。请在安装前退出旧便携版。
+设备名匹配示例包括 Sony WH-1000XM4 / XM5 / XM6、WF-1000XM4 / XM5、WH-CH720N、WH-CH520、LinkBuds、OpenRun、Beats Studio Pro、Apple AirPods / Pro / Max、Bose QC Ultra Earbuds 和 Edifier D32。仅按名称匹配系列，不识别每一代或实际机身颜色。图形为自行建模示意。电平条读取本地输出频谱或峰值，不录音。请在安装前退出旧便携版。
 
 
 For turntable frames use the same command with spin in place of all. FFT uses NAudio.Core under the MIT license.
-

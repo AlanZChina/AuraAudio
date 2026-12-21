@@ -12,7 +12,11 @@ namespace EZVisual;
 internal sealed class Bands : IDisposable
 {
     OutputLoop capture;
-    readonly Complex[] block = new Complex[2048];
+    const int N = 4096;
+    readonly Complex[] block = new Complex[N];
+    readonly float[] ring = new float[N], window = Enumerable.Range(0,N).Select(i => (float)FastFourierTransform.HannWindow(i,N)).ToArray();
+    readonly double[] floor = new double[64];
+    int hop;
     int pos;
     readonly float[] spectrum = new float[64];
     long last;
@@ -24,18 +28,23 @@ internal sealed class Bands : IDisposable
     void Accept(float v)
     {
         if (!float.IsFinite(v)) v = 0;
-        block[pos].X = v * (float)FastFourierTransform.HannWindow(pos, 2048); block[pos].Y = 0;
-        if (++pos < 2048) return;
-        pos = 0; FastFourierTransform.FFT(true, 11, block);
+        ring[pos] = v; pos = (pos + 1) % N;
+        if (++hop < capture.SampleRate / 72) return;
+        hop = 0;
+        for(int i=0;i<N;i++) block[i] = new Complex { X = ring[(pos+i)%N] * window[i] };
+        FastFourierTransform.FFT(true, 12, block);
         lock (spectrum)
         {
             for (int j = 0; j < 64; j++)
             {
-                int start = Max(1, (int)(48 * Pow(320, j / 64d) * 2048 / capture.SampleRate));
-                int end = Max(start + 1, (int)(48 * Pow(320, (j + 1) / 64d) * 2048 / capture.SampleRate));
+                int start = Max(1, (int)(48 * Pow(320, j / 64d) * N / capture.SampleRate));
+                int end = Max(start + 1, (int)(48 * Pow(320, (j + 1) / 64d) * N / capture.SampleRate));
                 double max = 0;
-                for (int k = start; k < Min(1024, end); k++) max = Max(max, block[k].X * block[k].X + block[k].Y * block[k].Y);
-                spectrum[j] = (float)Clamp((10 * Log10(max + 1e-12) + 83) / 60, 0, 1);
+                for (int k = start; k < Min(N/2, end); k++) max = Max(max, block[k].X * block[k].X + block[k].Y * block[k].Y);
+                double power = Clamp((10 * Log10(max + 1e-12) + 81 + .14*j) / 66, 0, 1);
+                floor[j] += (power-floor[j])*.045;
+                double attack = Max(0, power-floor[j]);
+                spectrum[j] = (float)Min(1, Max(spectrum[j]*.84, power*power*.83 + attack*1.32));
             }
             last = Environment.TickCount64;
         }
@@ -48,8 +57,8 @@ internal sealed class Bands : IDisposable
         {
             for (int i = 0; i < 64; i++)
             {
-                double val = Environment.TickCount64 - last > 250 ? 0 : spectrum[i];
-                destination[i] += (val - destination[i]) * (val > destination[i] ? .61 : .17);
+                double val = Environment.TickCount64 - last > 90 ? 0 : spectrum[i];
+                destination[i] += (val - destination[i]) * (val > destination[i] ? .84 : .26);
             }
         }
     }
@@ -59,7 +68,15 @@ public sealed class Visualizer : FrameworkElement
 {
     public int Mode;
     public readonly double[] Data = new double[64];
+    static readonly int[] signs = {-1,1};
     double t;
+    readonly double[] crest = new double[64];
+    double Sample(double p)
+    {
+        int j=(int)p;
+        double u=p-j;
+        return Data[j]+(Data[Min(j+1,63)]-Data[j])*u*u*(3-2*u);
+    }
     static Color C(string s) => (Color)ColorConverter.ConvertFromString(s);
     static SolidColorBrush B(string s) { var b = new SolidColorBrush(C(s)); b.Freeze(); return b; }
     static Brush Ramp(double angle, params string[] colors)
@@ -103,6 +120,17 @@ public sealed class Visualizer : FrameworkElement
                 d.DrawRoundedRectangle(col, null, new Rect(x + step * .5 - wid / 2, top - (j + 1) * h * .0176, wid, h * .018 + 1), 3, 3);
                 d.Pop();
             }
+            if(v>.06)
+            {
+                d.PushOpacity(v);
+                d.DrawEllipse(col,null,new Point(x+step*.5,top-3),step*.43,3);
+                for(int m=0;m<6;m++)
+                {
+                    double life=(t*1.6+i*.73+m*.167)%1;
+                    d.DrawEllipse(white,null,new Point(x+step*(.5+.39*Sin(17*life+i)),top-life*h*.49*v),1.65-life,1.65-life);
+                }
+                d.Pop();
+            }
             d.DrawRoundedRectangle(keyFront, null, new Rect(x, top, step - 1.7, length + 10), 3, 3);
             d.DrawRoundedRectangle(Ivory, null, new Rect(x, top + press, step - 1.7, length), 3, 3);
             if (v > .1)
@@ -138,12 +166,13 @@ public sealed class Visualizer : FrameworkElement
     }).ToArray();
     public void Advance(double dt)
     {
+        for(int i=0;i<64;i++) crest[i]=Max(Data[i], crest[i]-dt*.63);
         t += dt * (.37 + Data.Average() * 1.9); head = (head + 1) % 36;
         for (int i = 0; i < 28; i++)
         {
             int k = 5 + i * 2;
-            double v = Clamp((Data[k] - .21) * 1.42 + Max(0, Data[k] - Data[k + 1]) * .8, 0, 1);
-            trails[head, i] = Max(trails[(head + 35) % 36, i] * .75, v * v);
+            double v = Clamp((Data[k] - .09) * 1.42 + Max(0, Data[k] - Data[k + 1]) * .8, 0, 1);
+            trails[head, i] = Max(trails[(head + 35) % 36, i] * .75, v * (.58 + .42*v));
         }
         InvalidateVisual();
     }
@@ -161,10 +190,24 @@ public sealed class Visualizer : FrameworkElement
         }
         if (Mode == 0)
         {
-            for (int i = 0; i < 64; i++)
+            Glow(d,x,y,w*.57,h*.47,C("#372090"),.28+bass*.34);
+            for (int i=0;i<127;i++)
             {
-                double v = Data[i], height = 4 + v * h * .85 * (.65 + .35 * Sin(i * PI / 64)), bw = w / 64 * .68;
-                d.PushOpacity(.38 + .62 * v); d.DrawRoundedRectangle(hue[(i * 3 + 112 + (int)(t * 6)) % 256], null, new Rect((i + .16) * w / 64, y - height / 2, bw, height), bw / 2, bw / 2); d.Pop();
+                double p=i*.5, v=Sample(p), cx=(i+.5)*w/127, bw=w/127*.57;
+                double span=h*(.31+.106*Sin(p*PI/63)), height=1.6+v*span;
+                var color=hue[(i+118+(int)(t*5))%256];
+                d.PushOpacity(.37+.63*v);
+                d.DrawRoundedRectangle(color,null,new Rect(cx-bw/2,y-height,bw,2*height),bw/2,bw/2);
+                d.Pop();
+                if(i%2!=0 || crest[i/2]<.035) continue;
+                double reach=crest[i/2]*span+7;
+                d.PushOpacity(.24+.7*crest[i/2]);
+                foreach(int sign in signs)
+                {
+                    d.DrawEllipse(color,null,new Point(cx,y+sign*reach),1.75,1.75);
+                    d.DrawEllipse(shine,null,new Point(cx,y+sign*(reach+5+12*Sin(t+i)*Sin(t+i))),.85,.85);
+                }
+                d.Pop();
             }
         }
         else if (Mode == 1)
@@ -180,8 +223,8 @@ public sealed class Visualizer : FrameworkElement
                         double u = i / 260d;
                         double z = (Sin(u * 12 + t * 2 + j * .16) + .4 * Cos(u * 22 - t * 1.8 + j * .2) + .23 * Sin(u * 31 + t * 2.6 - j * .36)) * Sin(u * PI);
                         double p = u * 62; int k = (int)p;
-                        double v = Data[k] * (1 - p + k) + Data[k + 1] * (p - k);
-                        c.LineTo(new Point(u * w, y + z * h * (.042 + .14 * bass + .074 * v)), true, true);
+                        double v = Sample(p);
+                        c.LineTo(new Point(u * w, y + z * h * (.031 + .115 * bass + .153 * v)), true, true);
                     }
                 }
                 d.PushOpacity(.16 + .68 * j / 17d); d.DrawGeometry(null, new Pen(Aurora, 1 + j * .055), line); d.Pop();
@@ -193,7 +236,7 @@ public sealed class Visualizer : FrameworkElement
             {
                 double z = (i + 1) / 42d, r = h * (.013 + .068 * z * z) * (1 + Data[i] * .86);
                 double cx = w * (.07 + .86 * ((i * .61803399) % 1)) + .052 * w * Sin(t * .71 + i * 4.62);
-                double cy = h * (.51 + .26 * Cos(i * 7.37 + t * .76) + .028 * Sin(t * 1.92 + i) - Data[i] * .04);
+                double cy = h * (.51 + .26 * Cos(i * 7.37 + t * .76) + .028 * Sin(t * 1.92 + i) - Data[i] * .112);
                 d.PushOpacity(.42 + .58 * z); d.DrawEllipse(balls[i % 4], null, new Point(cx, cy), r, r);
                 d.DrawEllipse(shine, null, new Point(cx - r * .3, cy - r * .48), r * .109, r * .06); d.Pop();
             }
@@ -203,7 +246,7 @@ public sealed class Visualizer : FrameworkElement
             double inner = h * (.22 + .052 * bass); Glow(d, x, y, h * .69, h * .5, C("#5524BE"), .35 + bass * .28);
             for (int i = 0; i < 192; i++)
             {
-                double a = i * PI / 96 + t * .29, dx = Cos(a), dy = Sin(a), v = Data[Abs(i % 126 - 63)];
+                double a = i * PI / 96 + t * .29, dx = Cos(a), dy = Sin(a), v = Data[Abs(i % 96 - 48) * 63 / 48];
                 double r = inner + 4 + v * h * .195;
                 d.DrawLine(new Pen(hue[(int)(i * 256d / 192) % 256], 2.05), new Point(x + inner * dx, y + inner * dy), new Point(x + r * dx, y + r * dy));
                 d.DrawEllipse(white, null, new Point(x + (r + 7) * dx, y + (r + 7) * dy), 1, 1);

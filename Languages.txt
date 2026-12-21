@@ -10,14 +10,14 @@
 立即重连|Reconnect|Hubungkan ulang
 立即连接|Connect|Hubungkan
 选择编码并保存，重新连接设备后生效。|Save your codec, then reconnect to apply.|Simpan codec, lalu sambungkan ulang.
-关闭窗口后保留在托盘  ·  右键托盘图标可退出|Closing keeps EZ Sound in the tray. Right-click its icon to quit.|EZ Sound tetap aktif di baki sistem. Klik kanan ikon untuk keluar.
+关闭窗口时最小化  ·  右键托盘图标可退出|Close to minimize. Right-click its icon to quit.|Tutup untuk meminimalkan. Klik kanan ikon untuk keluar.
 请前往蓝牙设置连接设备|Connect in Bluetooth settings|Hubungkan di pengaturan Bluetooth
   ·  Windows 蓝牙音频|  ·  Windows audio|  ·  Audio Windows
 请检查连接，或关闭仅显示已连接。|Check Bluetooth or turn off the filter.|Periksa Bluetooth atau matikan filter.
 需要单独安装 Alternative A2DP Driver 并连接耳机。|Install Alternative A2DP Driver separately to change codecs.|Pasang Alternative A2DP Driver untuk mengubah codec.
 设备支持   |Supported   |Didukung   
    ·   其他|   ·   Other|   ·   Lainnya
-此驱动版本仅供查看，请在高级设置中修改。|Read-only driver version. Use Advanced.|Versi ini hanya bisa dibaca. Pilih Lanjutan.
+此驱动版本仅供查看，请在驱动设置中修改。|Read-only driver version. Use Driver settings.|Versi ini hanya bisa dibaca. Pilih Driver.
 点击保存偏好，或直接保存并连接。|Save, or save and connect now.|Simpan atau langsung hubungkan.
 无法读取驱动，请检查安装后刷新。|Driver unavailable. Check installation and refresh.|Periksa instalasi driver lalu muat ulang.
 保存并连接|Save & connect|Simpan & hubungkan
@@ -26,7 +26,7 @@
 外部配置已变化，请刷新。|Settings changed. Refresh first.|Pengaturan berubah. Muat ulang dulu.
 读取失败，请刷新|Read failed. Refresh.|Gagal membaca. Muat ulang.
 已保存。请点击右侧按钮连接设备。|Saved. Connect to apply.|Tersimpan. Hubungkan untuk menerapkan.
-保存未确认，请刷新或检查高级设置。|Save failed. Refresh or check Advanced.|Gagal menyimpan. Periksa Lanjutan.
+保存未确认，请刷新或检查驱动设置。|Save failed. Refresh or check Driver settings.|Gagal menyimpan. Periksa Driver.
 正在保存偏好|Saving preferences…|Menyimpan preferensi…
 无法修改登录启动设置。|Could not change startup settings.|Gagal mengubah pengaturan mulai otomatis.
 无法打开，请检查系统或驱动安装。|Could not open. Check Windows or driver installation.|Gagal membuka. Periksa Windows atau driver.
@@ -53,16 +53,16 @@
 连接超时，请确认设备已开机或用系统设置连接。|Timed out. Check power or connect in Settings.|Waktu habis. Periksa daya atau buka Pengaturan.
 系统未完成连接，请打开左侧蓝牙设置。|Connection failed. Open Bluetooth settings.|Gagal terhubung. Buka pengaturan Bluetooth.
 仅显示已连接|Connected only|Hanya terhubung
-连接或配对设备   ↗|Connect or pair   ↗|Sambung atau pasangkan   ↗
-系统声音设置   ↗|Sound settings   ↗|Pengaturan suara   ↗
+添加蓝牙设备|Add Bluetooth device|Tambah perangkat
+声音设置|Sound settings|Pengaturan suara
 登录后在托盘启动|Start in tray at login|Mulai saat masuk
 刷新|Refresh|Muat ulang
 音频控制中心|Audio control center|Pusat kontrol audio
-耳机  ▾|Headphones  ▾|Headphone  ▾
+耳机|Headphones|Headphone
 驱动当前编码|Active codec|Codec aktif
 传输码率|Bitrate|Bitrate
 下次连接|Next connection|Koneksi berikutnya
-高级设置  ↗|Advanced  ↗|Lanjutan  ↗
+驱动设置|Driver settings|Driver
 编码偏好|Codec preferences|Preferensi codec
 保存偏好|Save|Simpan
 跟随系统|System default|Ikuti sistem
@@ -101,3 +101,21 @@
 白天|Light|Terang
 夜间|Dark|Gelap
 外观模式|Theme|Tema
+
+点击全屏|Full screen|Layar penuh
+自动歌词|Auto lyrics|Lirik otomatis
+开启后，仅在播放页向 LRCLIB 发送歌名和歌手。|When enabled, EZ Sound sends only the title and artist to LRCLIB while this page is open.|Saat aktif, hanya judul dan artis dikirim ke LRCLIB selama halaman ini terbuka.
+音量|Volume|Volume
+均衡器|Equalizer|Ekualiser
+原声|Flat|Datar
+低音|Bass|Bas
+人声|Vocals|Vokal
+明亮|Bright|Cerah
+对比原声|Bypass EQ|Lewati EQ
+试听文件|Play file|Putar berkas
+停止|Stop|Berhenti
+均衡器只作用于本地试听，使用 Windows 默认输出，不影响其他应用。|EQ affects only local previews on the Windows default output. It does not change other apps.|EQ hanya untuk pratinjau lokal di keluaran default Windows, bukan aplikasi lain.
+导出曲线|Export EQ|Ekspor EQ
+试听失败|Cannot play this file. Check the format and default output.|Berkas tidak dapat diputar. Periksa format dan keluaran.
+保存失败|Unable to save|Gagal menyimpan
+音量不可用|Device volume unavailable|Volume tidak tersedia
