@@ -44,26 +44,30 @@ public partial class Aura : Window
                 {
                     try
                     {
-                        int count = w.Devices.Children.Count;
+                        int matches = 0; int count = w.Devices.Children.Count;
                         foreach (Button tile in w.Devices.Children.Cast<Button>().ToArray())
                         {
                             tile.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-                            if (w.Art.Children.Count == 0) throw new Exception("Device illustration missing");
+                            if (AudioLink.Find(w.id).filter != null) matches++; if (w.Art.Children.Count == 0) throw new Exception("Device illustration missing");
                         }
                         w.Only.IsChecked = true; w.Refresh(null, null);
                         if (w.Devices.Children.Count > count || w.Devices.Children.Count > w.radio.Values.Count(x => x.connected)) throw new Exception("Filter failed");
                         w.Only.IsChecked = false; w.Refresh(null, null);
                         if (w.Devices.Children.Count != count) throw new Exception("Reset failed");
-                        File.WriteAllText("ui-test.txt", $"PASS devices={count}");
+                        File.WriteAllText("ui-test.txt", $"PASS devices={count} audio={matches}");
                     }
                     catch (Exception ex) { File.WriteAllText("ui-test.txt", ex.Message); app.Shutdown(1); return; }
                 }
-                await System.Threading.Tasks.Task.Delay(350);
-                var g = (Grid)w.Content;
-                var b = new RenderTargetBitmap((int)g.ActualWidth, (int)g.ActualHeight, 96, 96, PixelFormats.Pbgra32);
-                b.Render(g);
-                var e = new PngBitmapEncoder(); e.Frames.Add(BitmapFrame.Create(b));
-                using var f = File.Create("preview.png"); e.Save(f); app.Shutdown();
+                if (args.Contains("--motion")) w.Progress("正在切换，请稍等", "正在重新连接  ·  " + w.TitleText.Text); bool motion = args.Contains("--motion"); await System.Threading.Tasks.Task.Delay(motion ? 35 : 350);
+                for (int frame = 0; frame < (motion ? 17 : 1); frame++)
+                {
+                    var g = (Grid)w.Content;
+                    var b = new RenderTargetBitmap((int)g.ActualWidth, (int)g.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+                    b.Render(g);
+                    var e = new PngBitmapEncoder(); e.Frames.Add(BitmapFrame.Create(b));
+                    using (var f = File.Create(motion ? $"motion{frame:D2}.png" : "preview.png")) e.Save(f); if (motion) await System.Threading.Tasks.Task.Delay(44);
+                }
+                app.Shutdown();
             };
         }
         else
@@ -81,7 +85,7 @@ public partial class Aura : Window
         Start.IsChecked = Registry.GetValue(@"HKEY_CURRENT_USER\" + Run, "AuraAudio", null) != null;
         Advanced.IsEnabled = File.Exists(Driver);
         Refresh(null, null);
-        timer.Tick += (_, _) => { var now = Radio.Scan(); if (now.Count != radio.Count || now.Any(x => !radio.TryGetValue(x.Key, out var v) || v != x.Value)) Refresh(null, null); else UpdateStatus(); };
+        timer.Tick += (_, _) => { if (busy) return; var now = Radio.Scan(); if (now.Count != radio.Count || now.Any(x => !radio.TryGetValue(x.Key, out var v) || v != x.Value)) Refresh(null, null); else UpdateStatus(); };
         IsVisibleChanged += (_, _) => timer.IsEnabled = IsVisible;
         Closing += (_, e) => { if (!quit && tray != null) { e.Cancel = true; Hide(); } };
     }
@@ -100,7 +104,7 @@ public partial class Aura : Window
     static Button Tile(string label, bool active) => new() { Content = label, Background = Paint(active ? "#FFFFFF" : "#E9EDEC"), Foreground = Paint(active ? "#13754A" : "#344361"), Padding = new Thickness(13, 12, 13, 12), Margin = new Thickness(0, 0, 6, 5) };
     void Refresh(object sender, RoutedEventArgs args)
     {
-        radio = Radio.Scan(); Devices.Children.Clear(); Choices.Children.Clear();
+        if (busy) return; Hz.Children.Clear(); radio = Radio.Scan(); Devices.Children.Clear(); Choices.Children.Clear();
         var managed = new HashSet<string>();
         var list = new Dictionary<string, string>();
         try
@@ -148,7 +152,7 @@ public partial class Aura : Window
         Kind.ToolTip = "点此修改识别类型，仅影响图标和分类";
         Kind.Content = types[TypeOf(id, TitleText.Text)] + "  ▾";
 
-        TitleText.ToolTip = TitleText.Text;
+        Reconnect.IsEnabled = id != ""; Reconnect.Content = radio.GetValueOrDefault(id).connected ? "立即重连" : "立即连接"; TitleText.ToolTip = TitleText.Text;
         DrawWave();
         monitor = false; Save.IsEnabled = false;
         Note.Text = "选择编码并保存，重新连接设备后生效。";
@@ -168,7 +172,7 @@ public partial class Aura : Window
             using var n = Registry.LocalMachine.OpenSubKey(Root + @"\Next\" + id);
             int mask = Read(c, "Codec");
             monitor = true;
-            pending = original = Read(n, "Codec");
+            pending = original = Read(n, "Codec"); hz = oldHz = Read(n, Frequency); allowed = Read(c, Frequency); Frequencies();
             Supported.Text = "设备支持   " + string.Join("   ·   ", Formats.Where(x => (mask & x.Key) != 0).Select(x => x.Value)) + ((mask & ~63) != 0 ? "   ·   其他" : "");
             if (!Compatible()) Note.Text = "此驱动版本仅供查看，请在高级设置中修改。";
             foreach (var (code, label) in Formats)
@@ -176,7 +180,7 @@ public partial class Aura : Window
                 if ((mask & code) == 0) continue;
                 var b = Tile(label, false); b.Tag = code; b.Padding = new Thickness(14, 8, 14, 8);
                 b.IsEnabled = Compatible() && original != 0;
-                b.Click += (_, _) => { pending = code; Highlight(); Note.Text = "仅修改下次连接的编码，实际可用性取决于驱动授权。"; };
+                b.Click += (_, _) => { pending = code; Frequencies(); Highlight(); Note.Text = "点击保存偏好，或直接保存并连接。"; };
                 Choices.Children.Add(b);
             }
             Highlight(); UpdateStatus();
@@ -190,7 +194,13 @@ public partial class Aura : Window
             bool on = (int)b.Tag == pending;
             b.Background = Paint(on ? "#D9F6E4" : "#F0F3F8"); b.Foreground = Paint(on ? "#0D7541" : "#435169");
         }
-        Save.IsEnabled = pending != original;
+        foreach (var b in Hz.Children.OfType<Button>())
+        {
+            b.Background = Paint((int)b.Tag == hz ? "#D9F6E4" : "#F0F3F8"); b.Foreground = Paint((int)b.Tag == hz ? "#0D7541" : "#435169");
+        }
+        Save.IsEnabled = pending != original || (pending == 4 && hz != oldHz);
+        Reconnect.Content = Save.IsEnabled ? "保存并连接" : radio.GetValueOrDefault(id).connected ? "立即重连" : "立即连接";
+        if (SystemParameters.ClientAreaAnimation) Choices.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(.5, 1, TimeSpan.FromMilliseconds(180)));
     }
     void UpdateStatus()
     {
@@ -204,30 +214,52 @@ public partial class Aura : Window
             State.Text = Link(id) + (Read(c, "ScoActive") != 0 ? "  ·  通话中" : open ? "  ·  音频流已打开" : "");
             Codec.Text = open ? Format(Read(c, "Codec")) : "—";
             Rate.Text = open && rate > 0 ? (rate >= 10000 ? rate / 1000.0 : rate).ToString("0.#") + " kbps" : "—";
-            Next.Text = Format(Read(n, "Codec"));
-            if (Read(n, "Codec") != original) { Save.IsEnabled = false; Note.Text = "外部配置已变化，请刷新。"; }
+            Next.Text = Format(Read(n, "Codec")) + (Read(n, "Codec") == 4 ? Read(n, Frequency) switch { 4 => " · 96 kHz", 8 => " · 88.2 kHz", 16 => " · 48 kHz", 32 => " · 44.1 kHz", _ => "" } : "");
+            if (Read(n, "Codec") != original || (pending == 4 && Read(n, Frequency) != oldHz)) { Save.IsEnabled = false; Note.Text = "外部配置已变化，请刷新。"; }
         }
         catch (Exception) { State.Text = "读取失败，请刷新"; Codec.Text = Rate.Text = Next.Text = "—"; }
     }
-    internal static void Commit(RegistryKey root, string device, int before, int after)
+    internal static void Commit(RegistryKey root, string device, int before, int after, int expected = 0, int target = 0)
     {
         using var c = root.OpenSubKey(@"Capability\" + device);
         using var n = root.OpenSubKey(@"Next\" + device, RegistryKeyPermissionCheck.ReadWriteSubTree, System.Security.AccessControl.RegistryRights.ReadKey | System.Security.AccessControl.RegistryRights.SetValue);
         if (n == null || before == 0 || Read(n, "Codec") != before || !Formats.ContainsKey(after) || (Read(c, "Codec") & after) == 0) throw new InvalidOperationException();
-        n.SetValue("Codec", after, RegistryValueKind.DWord);
-        if (Read(n, "Codec") != after) throw new IOException();
+        var old = Read(n, Frequency);
+        bool change = after == 4 && target != 0 && target != old;
+        if (after == 4 && target != 0 && (old != expected || target is not (4 or 8 or 16 or 32) || (Read(c, Frequency) & target) == 0)) throw new InvalidOperationException();
+        try
+        {
+            if (change) n.SetValue(Frequency, target, RegistryValueKind.DWord);
+            if (after != before) n.SetValue("Codec", after, RegistryValueKind.DWord);
+            if (Read(n, "Codec") != after || (change && Read(n, Frequency) != target)) throw new IOException();
+        }
+        catch
+        {
+            if (change && Read(n, Frequency) == target) n.SetValue(Frequency, old, RegistryValueKind.DWord);
+            throw;
+        }
     }
-    void Apply(object sender, RoutedEventArgs e)
+    bool SavePreference()
     {
         try
         {
             if (!Compatible()) throw new InvalidOperationException();
             using var root = Registry.LocalMachine.OpenSubKey(Root);
-            Commit(root, id, original, pending);
-            original = pending; Highlight(); UpdateStatus(); Note.Text = "已保存。请断开并重新连接设备，再播放音乐确认。";
+            Commit(root, id, original, pending, oldHz, hz);
+            original = pending; if (pending == 4) oldHz = hz;
+            Highlight(); UpdateStatus(); Note.Text = "已保存。请点击右侧按钮连接设备。";
+            return true;
         }
-        catch (Exception) { Note.Text = "未能确认保存，请刷新或打开高级设置。"; }
+        catch (Exception) { Note.Text = "保存未确认，请刷新或检查高级设置。"; return false; }
     }
+    async void Apply(object sender, RoutedEventArgs args)
+    {
+        if (busy) return;
+        Progress("正在保存偏好", TitleText.Text + "  ·  " + Format(pending));
+        await System.Threading.Tasks.Task.Delay(400);
+        SavePreference(); Finish();
+    }
+
     void Startup(object sender, RoutedEventArgs e)
     {
         try
@@ -313,5 +345,8 @@ public partial class Aura : Window
         if (SystemParameters.ClientAreaAnimation) Art.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(.3, 1, TimeSpan.FromMilliseconds(240)));
     }
 }
+
+
+
 
 

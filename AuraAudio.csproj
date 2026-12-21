@@ -8,7 +8,8 @@
 <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
 <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
 <ApplicationIcon>Aura.ico</ApplicationIcon>
-<DebugType>none</DebugType><DebugSymbols>false</DebugSymbols><Version>0.1.0</Version>
+<DebugType>none</DebugType><DebugSymbols>false</DebugSymbols><Version>0.2.0</Version>
 </PropertyGroup>
-<ItemGroup><Resource Include="Aura.ico"/></ItemGroup></Project>
+<ItemGroup><Resource Include="Aura.ico"/><EmbeddedResource Include="ThirdParty.txt"/></ItemGroup></Project>
+
 

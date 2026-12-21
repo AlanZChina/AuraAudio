@@ -1,0 +1,41 @@
+// Core Audio interop adapted from chrispoulter/bluetooth-audio-switch (MIT, see ThirdParty.txt).
+using System;
+using System.Runtime.InteropServices;
+using BluetoothAudioSwitch.Interop;
+
+internal static class AudioLink
+{
+    static IMMDeviceEnumerator Audio() => (IMMDeviceEnumerator)Activator.CreateInstance(Type.GetTypeFromCLSID(ComIds.MMDeviceEnumeratorClsid, true));
+    internal static (string filter, bool active) Find(string key)
+    {
+        if (key.Length != 16) return default;
+        var audio = Audio();
+        audio.EnumAudioEndpoints(EDataFlow.Render, DeviceState.Active | DeviceState.Unplugged, out var list);
+        list.GetCount(out var count);
+        for (uint i = 0; i < count; i++)
+        {
+            try
+            {
+                list.Item(i, out var endpoint);
+                var iid = ComIds.DeviceTopologyIid;
+                endpoint.Activate(ref iid, ComIds.ClsCtxAll, IntPtr.Zero, out var obj);
+                ((IDeviceTopology)obj).GetConnector(0, out var port);
+                port.GetDeviceIdConnectedTo(out var filter);
+                if (filter == null || !filter.Contains("bthenum#{0000110b", StringComparison.OrdinalIgnoreCase) ||
+                    !filter.Contains("&" + key[4..] + "_", StringComparison.OrdinalIgnoreCase)) continue;
+                endpoint.GetState(out var state);
+                return (filter, state == DeviceState.Active);
+            }
+            catch (COMException) { }
+        }
+        return default;
+    }
+    internal static void Send(string filter, bool connect)
+    {
+        Audio().GetDevice(filter, out var device);
+        var iid = ComIds.KsControlIid;
+        device.Activate(ref iid, ComIds.ClsCtxAll, IntPtr.Zero, out var obj);
+        var p = new KsProperty { Set = KsBluetoothAudio.PropertySet, Id = connect ? KsBluetoothAudio.OneShotReconnect : KsBluetoothAudio.OneShotDisconnect, Flags = KsBluetoothAudio.KsPropertyTypeGet };
+        Marshal.ThrowExceptionForHR(((IKsControl)obj).KsProperty(ref p, (uint)Marshal.SizeOf<KsProperty>(), IntPtr.Zero, 0, out _));
+    }
+}
