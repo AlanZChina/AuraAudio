@@ -48,10 +48,9 @@ public partial class Aura
         var key = id;
         var backend=mode;
         int expected=original;
-        if(backend==Backend.Lab){Note.Text=T("等待编码服务应用设置。");return;}
         if(backend==Backend.Alternative && !monitor){Note.Text=T("读取失败，请刷新");return;}
         if(backend==Backend.Alternative && expected==2){
-            Note.Text=T("请在驱动设置中确认 AAC 授权及编码。");return;
+            Config(null,null);return;
         }
         StopBands(); meter=null; meterKey=null; level=0;
         Progress(T("正在检查音频设备"), TitleText.Text);

@@ -14,50 +14,31 @@ public partial class Aura
         var b=Tile(label,false); b.Tag=code; b.Padding=new Thickness(14,8,14,8);
         b.IsEnabled=enabled && AudioBackend.Writable(mode,code);
         if(code==2 && mode==Backend.Alternative){
+            b.IsEnabled=true;
             b.ToolTip=T("请在驱动设置中确认 AAC 授权及编码。");
             ToolTipService.SetShowOnDisabled(b,true);
         }
         b.Click+=(_,_)=>{
+            if(code==2 && mode==Backend.Alternative){Config(null,null);return;}
             if(!AudioBackend.Writable(mode,code))return;
             pending=code; Frequencies(); Highlight();
-            Note.Text=T(mode==Backend.Lab?"保存后编码服务会重新协商。":"点击保存偏好，或直接保存并连接。");
+            Note.Text=T("点击保存偏好，或直接保存并连接。");
         };
         Choices.Children.Add(b);
     }
     void ShowIndependent()
     {
-        if(mode==Backend.Lab){
-            Supported.Text="EZ Sound Lab   ·   LDAC   ·   AAC   ·   SBC";
-            Reconnect.Visibility=Visibility.Collapsed;
-            try{
-                pending=original=LabAudio.Preference(LabAudio.Folder,id);
-                CodecButton(4,"LDAC",true);CodecButton(2,"AAC",true);CodecButton(1,"SBC",true);Highlight();
-                Note.Text=T("等待编码服务应用设置。");
-            }catch{Note.Text=T("读取失败，请刷新");}
-        }else{
-            Supported.Text=mode==Backend.Windows ? "Windows   /   A2DP" : "A2DP";
-            var option=Tile(T("系统自动"),true);
-            option.IsHitTestVisible=false;option.Focusable=false; Choices.Children.Add(option);
-            Note.Text=T(mode==Backend.Windows?"Windows 自动协商编码，可测试此耳机。":"未识别驱动，仅检测输出。");
-        }
+        Supported.Text=mode==Backend.Windows ? "Windows   /   A2DP" : "A2DP";
+        var option=Tile(T(mode==Backend.Windows?"系统自动":"仅检测"),true);
+        option.IsHitTestVisible=false;option.Focusable=false; Choices.Children.Add(option);
+        Note.Text=T(mode==Backend.Windows?"Windows 自动协商编码，可测试此耳机。":"未识别驱动，仅检测输出。");
         RefreshIndependent();
     }
     void RefreshIndependent()
     {
         try{
-            if(mode==Backend.Lab){
-                var info=AudioBackend.Observe(mode,Root,id);
-                DisplayStream(info);Next.Text=Format(original);
-                if(info.Streaming && info.Codec!=original && !Save.IsEnabled)Note.Text=T("编码与偏好不符，请检查驱动设置。");
-                if(info.Streaming && info.Codec==original && !Save.IsEnabled)Note.Text=T("检测到编码流");
-                if(!info.Streaming){
-                    State.Text=Link(id);
-                    if(!Save.IsEnabled)Note.Text=T("未检测到编码服务的数据。");
-                }
-                return;
-            }
             var route=AudioBackend.Route(id);
-            Codec.Text=Rate.Text="—"; Next.Text=T("系统自动");
+            Codec.Text=Rate.Text="—"; Next.Text=mode==Backend.Windows?T("系统自动"):"—";
             State.Text=Link(id)+(route.active ? "  ·  "+T(route.isDefault?"默认输出":"其他输出") : "");
             if(route.active && meter!=null)
                 Supported.Text=(mode==Backend.Windows?"Windows   /   A2DP":"A2DP")+"   ·   "+T(level>.0001?"检测到音频":"未检测到音频");

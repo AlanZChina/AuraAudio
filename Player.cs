@@ -48,14 +48,15 @@ public partial class Aura
         {
             if (e.Key == Key.Escape)
             {
-                if (SoundPanel.IsVisible) EndSound(null,null);
+                if (DriverPanel.IsVisible) CloseDrivers(null,null);
+                else if (SoundPanel.IsVisible) EndSound(null,null);
                 else if (RadioInfo.IsVisible) RadioInfo.Visibility = Visibility.Collapsed;
                 else if (LangPopup.IsVisible) LangPopup.Visibility = Visibility.Collapsed;
                 else if (Editor.IsVisible) EndEdit(CancelEdit, null);
                 else if (fullscreen) Full(null, null);
                 else if (Player.IsVisible) Back(null, null);
             }
-            if (e.Key == Key.F11 && !e.IsRepeat) {
+            if (e.Key == Key.F11 && !DriverPanel.IsVisible && !e.IsRepeat) {
                 if(Player.IsVisible) Full(null,null);
                 else if(!Editor.IsVisible && !RadioInfo.IsVisible && !LangPopup.IsVisible && !SoundPanel.IsVisible) DirectFull(null,null);
             }

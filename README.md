@@ -7,11 +7,12 @@ Windows 11 x64 · 简体中文 / English / Bahasa Indonesia · 免费开源 / Fr
 
 <img src="Icons/xm5-0.png" width="130" alt="Headphones"> <img src="Icons/pro-0.png" width="130" alt="In-ear"> <img src="Icons/wf5-0.png" width="130" alt="Buds"> <img src="Icons/hooks-4.png" width="130" alt="Ear hooks"> <img src="Icons/d32-0.png" width="130" alt="Speaker">
 
-## Audio backends · 0.6
+## Driver manager · 0.7
 
 - Windows 自带 A2DP 自动协商编码。可查看默认输出、检测信号和向选中的耳机发送半秒轻声测试音。应用无法从系统确认实际编码时显示横线。不会更改默认输出。
 - 使用 Alternative A2DP 时，AAC 由驱动设置管理。EZ Sound 不再直接写入此驱动的 AAC 偏好。重连后分开检查端点、驱动编码、码率和电平。电脑端有信号仍需本人确认耳机有声。
-- [独立驱动研发与测试](Lab/README.md) 仅供离线研究。安装本应用不会替换任何驱动。
+- 点「驱动管理」查看所选耳机的驱动。需要增强功能时可访问 [第三方官网](https://www.bluetoothgoodies.com/a2dp/download/)，授权另计。当前仅对 1.9.0.1 开放部分编码写入。
+- [独立驱动实验](Lab/README.md) 已暂停。应用不再连接实验服务，安装包不包含驱动。
 
 Windows selects codecs automatically with its inbox driver. Test audio sends a short, quiet tone only to the selected endpoint. Signal detection cannot prove the headphones produced sound. Use the official driver settings for Alternative A2DP AAC. The experimental driver is excluded from all app packages.
 

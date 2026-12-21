@@ -7,9 +7,9 @@ internal static class Checks
     public static void Run()
     {
         if(AudioBackend.Resolve("BthA2dp")!=Backend.Windows || AudioBackend.Resolve("AltA2DP")!=Backend.Alternative ||
-            AudioBackend.Resolve("EzA2dp")!=Backend.Lab || AudioBackend.Resolve(null)!=Backend.Unknown ||
+            AudioBackend.Resolve("EzA2dp")!=Backend.Unknown || AudioBackend.Resolve(null)!=Backend.Unknown ||
             AudioBackend.Writable(Backend.Windows,2) || AudioBackend.Writable(Backend.Alternative,2) ||
-            !AudioBackend.Writable(Backend.Lab,2))throw new Exception("Backend isolation");
+            !AudioBackend.Writable(Backend.Alternative,4))throw new Exception("Backend isolation");
         foreach(var (current,status) in new[]{
             (new Transport(2,160,true),StreamState.Ready),
             (new Transport(2,0,true),StreamState.Waiting),
@@ -23,20 +23,6 @@ internal static class Checks
             if(pcm.Length!=rate || pcm[0]!=0 || pcm[^1]!=0 || pcm.Max()>.036 || pcm.Max()<.03)
                 throw new Exception("Tone envelope");
         }
-        var lab=Directory.CreateTempSubdirectory("ez-engine-");
-        try{
-            string a="0000020000000001", b="0000020000000002";
-            LabAudio.Save(lab.FullName,a,4,2);
-            LabAudio.Save(lab.FullName,b,4,1);
-            if(LabAudio.Preference(lab.FullName,a)!=2 || LabAudio.Preference(lab.FullName,b)!=1)
-                throw new Exception("Lab preferences");
-            try{LabAudio.Save(lab.FullName,a,4,1);throw new Exception("Stale change");}catch(InvalidOperationException){}
-            var file=Path.Combine(lab.CreateSubdirectory("status").FullName,"02-00-00-00-00-01.json");
-            File.WriteAllText(file,"""{"codec":"AAC","bitrateKbps":160,"streaming":true}""");
-            if(LabAudio.Status(lab.FullName,a).Check(2)!=StreamState.Ready)throw new Exception("Lab status");
-            File.SetLastWriteTimeUtc(file,DateTime.UtcNow.AddSeconds(-8));
-            if(LabAudio.Status(lab.FullName,a).Streaming)throw new Exception("Stale status");
-        }finally{lab.Delete(true);}
         var tone=new NAudio.Wave.SampleProviders.SignalGenerator(48000,1){Frequency=1000,Gain=.2};
         var eq=new PreviewEq(tone);
         float[] samples=new float[4800];

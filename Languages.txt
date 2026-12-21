@@ -148,3 +148,14 @@ Windows 自动协商编码，可测试此耳机。|Windows negotiates the codec.
 检测到编码流|Encoded stream detected|Aliran codec terdeteksi
 保存后编码服务会重新协商。|The service renegotiates after saving.|Layanan akan menyambungkan ulang setelah disimpan.
 AAC 请在驱动设置中启用。|Enable AAC in Driver settings.|Aktifkan AAC di pengaturan driver.
+驱动管理|Driver manager|Kelola driver
+驱动官网|Driver website|Situs driver
+基础模式|Basic|Dasar
+增强模式|Enhanced|Lanjutan
+仅检测|Detection only|Deteksi saja
+未识别音频驱动|Audio driver not identified|Driver audio tidak dikenali
+系统自动协商编码，无需购买驱动。播放音乐后，可用「测试声音」检查耳机输出。|Windows selects the codec automatically. No purchase required. Use Test sound to check this device.|Windows memilih codec secara otomatis tanpa biaya. Gunakan tes suara untuk memeriksa perangkat.
+选择这副耳机，在驱动设置中确认 AAC 授权并启用 AAC。重连后回到这里刷新，再测试声音。若无声，请切回 SBC 或 LDAC。|Select these headphones in Driver settings. Check your AAC license and enable AAC there. Reconnect, refresh here and test sound. If silent, switch back to SBC or LDAC.|Pilih headset ini di pengaturan driver. Periksa lisensi AAC dan aktifkan AAC. Sambungkan ulang, segarkan dan tes suara. Jika senyap, kembali ke SBC atau LDAC.
+连接耳机后刷新。识别驱动前不会写入编码偏好。|Connect your headphones and refresh. Codec changes stay disabled until the driver is identified.|Hubungkan headset dan segarkan. Perubahan codec dinonaktifkan hingga driver dikenali.
+EZ Sound 免费，不安装驱动。LDAC 等扩展功能取决于耳机和第三方驱动，可能需要另购授权。|EZ Sound is free and installs no drivers. LDAC and other extras depend on your headphones and a third-party driver that may require a paid license.|EZ Sound gratis dan tidak memasang driver. LDAC dan fitur tambahan bergantung pada headset dan driver pihak ketiga yang mungkin berbayar.
+仅显示驱动报告的编码。修改设置后请刷新，再测试声音。|Only codecs reported by the driver are shown. Refresh after changes and test sound.|Hanya codec yang dilaporkan driver yang ditampilkan. Segarkan setelah perubahan dan tes suara.

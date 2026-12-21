@@ -45,6 +45,12 @@ public partial class Aura : Window
         {
             w.ContentRendered += async (_, _) =>
             {
+                if(args.Contains("--drivers"))w.Config(null,null);
+                if(args.Contains("--aac-guide")){
+                    int before=w.pending;
+                    w.Choices.Children.OfType<Button>().Single(b=>b.Tag is 2).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    if(!w.DriverPanel.IsVisible || before!=w.pending){app.Shutdown(1);return;}
+                }
                 if(args.Contains("--silent-test"))
                 {
                     try
@@ -220,7 +226,6 @@ public partial class Aura : Window
     {
         InitializeComponent(); InitMeter(); InitLanguage(); InitTheme(); InitPlayer(); LoadRadio();
         Start.IsChecked = Registry.GetValue(@"HKEY_CURRENT_USER\" + Run, "AuraAudio", null) != null;
-        Advanced.IsEnabled = File.Exists(Driver);
         Refresh(null, null);
         timer.Tick += (_, _) => { if (busy) return; var now = Radio.Scan(); if (now.Count != radio.Count || now.Any(x => !radio.TryGetValue(x.Key, out var v) || v != x.Value)) Refresh(null, null); else { UpdateStatus(); BindMeter(); } };
         IsVisibleChanged += (_, _) => timer.IsEnabled = IsVisible;
@@ -300,11 +305,11 @@ public partial class Aura : Window
         mode=handlers.GetValueOrDefault(id);
         if(Environment.GetCommandLineArgs().Contains("--preview")){
             if(Environment.GetCommandLineArgs().Contains("--native"))mode=Backend.Windows;
-            if(Environment.GetCommandLineArgs().Contains("--lab"))mode=Backend.Lab;
+            if(Environment.GetCommandLineArgs().Contains("--unknown"))mode=Backend.Unknown;
         }
         bool external=mode==Backend.Alternative;
-        Advanced.Visibility=external ? Visibility.Visible : Visibility.Collapsed;
-        Save.Visibility=mode is Backend.Alternative or Backend.Lab ? Visibility.Visible : Visibility.Collapsed;
+        ModeLabel.Text=id==""?"":T(external?"增强模式":mode==Backend.Windows?"基础模式":"仅检测");
+        Save.Visibility=external ? Visibility.Visible : Visibility.Collapsed;
         pending=original=hz=oldHz=allowed=0;
         if(id==""){
             State.Text=Note.Text=T("请前往蓝牙设置连接设备");
@@ -387,10 +392,6 @@ public partial class Aura : Window
     {
         try
         {
-            if(mode==Backend.Lab){
-                LabAudio.Save(LabAudio.Folder,id,original,pending);
-                original=pending; Highlight(); UpdateStatus(); Note.Text=T("等待编码服务应用设置。"); return true;
-            }
             if (mode!=Backend.Alternative || !Compatible()) throw new InvalidOperationException();
             using var root = Registry.LocalMachine.OpenSubKey(Root);
             Commit(root, id, original, pending, oldHz, hz);
@@ -421,7 +422,6 @@ public partial class Aura : Window
     void Launch(string path) { try { Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }); } catch (Exception) { Footer.Text = T("无法打开，请检查系统或驱动安装。"); } }
     void Bluetooth(object s, RoutedEventArgs e) => Launch("ms-settings:bluetooth");
 
-    void Config(object s, RoutedEventArgs e) => Launch(Driver);
     Dictionary<string, (bool connected, int type)> radio = new();
     const string Kinds = @"Software\AuraAudio\Types";
     static string[] types => new[] { T("头戴耳机"), T("入耳耳机"), T("音箱"), T("通用音频"), T("无线豆式"), T("耳挂式"), "WH-1000XM5", "WH-1000XM4", "WH-1000XM6", "WF-1000XM5", "AirPods Pro", "AirPods", "AirPods Max", "QC Ultra Buds", "EDIFIER D32", "WH-CH720N", "WH-CH520", "Beats Studio Pro","WF-1000XM4","LinkBuds","OpenRun" };
