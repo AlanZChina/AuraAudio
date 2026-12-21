@@ -1,5 +1,5 @@
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
-<Package Name="EZSOUND" Version="0.8.1" Manufacturer="EZTECH" UpgradeCode="41532A66-115B-4638-9D14-A70D8EADB2EF" Scope="perUser" InstallerVersion="500">
+<Package Name="EZSOUND" Version="0.8.2" Manufacturer="EZTECH" UpgradeCode="41532A66-115B-4638-9D14-A70D8EADB2EF" Scope="perUser" InstallerVersion="500">
  <MajorUpgrade DowngradeErrorMessage="A newer EZSOUND is already installed."/>
  <MediaTemplate EmbedCab="yes" CompressionLevel="none"/>
  <Icon Id="Aura.ico" SourceFile="Aura.ico"/>

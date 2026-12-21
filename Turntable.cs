@@ -4,7 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using System.Windows.Media.Media3D;
+using System.Windows.Shapes;
 using static System.Math;
 
 namespace EZVisual;
@@ -13,15 +13,15 @@ namespace EZVisual;
 // relative to the room while the printed label rotates with the platter.
 public sealed class Turntable : Grid
 {
-    readonly AxisAngleRotation3D spindle = new(new Vector3D(0, 0, 1), 0);
+    readonly RotateTransform spindle = new();
     readonly Halo halo = new();
     bool ready;
-    GeometryModel3D print;
+    Ellipse print;
     Color bright = Colors.Gold, dark = Colors.Orange;
     public void Tint(Color a, Color b)
     {
         bright = a; dark = b; halo.Tint(a);
-        if (print != null) print.Material = new DiffuseMaterial(Label());
+        if (print != null) print.Fill = Label();
     }
     public Turntable()
     {
@@ -31,7 +31,7 @@ public sealed class Turntable : Grid
     public void Step(double seconds, bool playing, double[] spectrum)
     {
         if (!ready) return;
-        if (playing) spindle.Angle = (spindle.Angle - 27 * seconds) % 360;
+        if (playing) spindle.Angle = (spindle.Angle + 27 * seconds) % 360;
         halo.Update(spectrum, playing);
     }
     static ImageBrush Texture(BitmapSource source)
@@ -93,44 +93,40 @@ public sealed class Turntable : Grid
         var bmp = new RenderTargetBitmap(512, 512, 96, 96, PixelFormats.Pbgra32); bmp.Render(visual);
         return Texture(bmp);
     }
-    static GeometryModel3D Disc(double radius, double z, Brush brush, bool edge = false)
-    {
-        var mesh = new MeshGeometry3D();
-        const int segments = 160;
-        if (!edge) { mesh.Positions.Add(new(0, 0, z)); mesh.TextureCoordinates.Add(new(.5, .5)); }
-        for (int i = 0; i <= segments; i++)
-        {
-            double a = i * 2 * PI / segments, x = Cos(a), y = Sin(a);
-            mesh.Positions.Add(new(radius * x, radius * y, z));
-            mesh.TextureCoordinates.Add(new(.5 + .5 * x, .5 - .5 * y));
-            if (edge)
-            {
-                mesh.Positions.Add(new(radius * x, radius * y, z - .065));
-                mesh.TextureCoordinates.Add(new(.5 + .5 * x, .5 - .5 * y));
-            }
-            if (i == 0) continue;
-            int k = 2 * i;
-            foreach (int v in edge ? new[] { k - 2, k - 1, k, k, k - 1, k + 1 } : new[] { 0, i, i + 1 }) mesh.TriangleIndices.Add(v);
-        }
-        mesh.Freeze();
-        return new GeometryModel3D(mesh, new DiffuseMaterial(brush));
-    }
+    // Orthographically project the circular faces of a cylinder. Keeping them
+    // in the same WPF compositor as the halo avoids a separate GPU 3D surface.
+    const double Tilt = 25 * PI / 180;
+    const double Roll = 12;
     void Build()
     {
-        var view = new Viewport3D { Camera = new OrthographicCamera(new(0, 0, 4), new(0, 0, -1), new(0, 1, 0), 2.68) };
-        var record = new Model3DGroup();
-        record.Children.Add(new AmbientLight(Colors.White));
-        record.Children.Add(Disc(1, 0, new LinearGradientBrush(Colors.Silver, Color.FromRgb(31, 33, 41), 22), true));
-        record.Children.Add(Disc(1, 0, Vinyl()));
-        var label = print = Disc(.37, .002, Label());
-        label.Transform = new RotateTransform3D(spindle);
-        record.Children.Add(label);
-        var tilt = new Transform3DGroup();
-        tilt.Children.Add(new RotateTransform3D(new AxisAngleRotation3D(new(1, 0, 0), -25)));
-        tilt.Children.Add(new RotateTransform3D(new AxisAngleRotation3D(new(0, 0, 1), -12)));
-        record.Transform = tilt;
-        view.Children.Add(new ModelVisual3D { Content = record });
-        Children.Add(view); ready = true;
+        var plate = new Grid { RenderTransformOrigin = new Point(.5,.5) };
+        var projection = new TransformGroup();
+        projection.Children.Add(new ScaleTransform(1,Cos(Tilt)));
+        projection.Children.Add(new RotateTransform(Roll));
+        plate.RenderTransform = projection;
+        double diameter = Width * 2 / 2.68;
+        Ellipse Face(Brush material, double scale)
+        {
+            var face = new Ellipse {
+                Width = diameter * scale, Height = diameter * scale,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
+                Fill = material, RenderTransformOrigin = new Point(.5,.5)
+            };
+            RenderOptions.SetBitmapScalingMode(face, BitmapScalingMode.HighQuality);
+            plate.Children.Add(face);
+            return face;
+        }
+        var metal = new LinearGradientBrush(Color.FromRgb(37,38,45),Color.FromRgb(18,18,22),0);
+        metal.GradientStops.Add(new GradientStop(Colors.Silver,.22));
+        metal.GradientStops.Add(new GradientStop(Color.FromRgb(63,63,72),.65));
+        var rim = Face(metal,1);
+        rim.RenderTransform = new TranslateTransform(0,diameter*.065*Tan(Tilt)/2);
+        Face(Vinyl(),1);
+        print = Face(Label(),.37);
+        print.RenderTransform = spindle;
+        Children.Add(plate);
+        ready = true;
     }
     sealed class Halo : FrameworkElement
     {
@@ -152,8 +148,8 @@ public sealed class Turntable : Grid
         {
             double r = ActualWidth / 2.68;
             d.PushTransform(new TranslateTransform(ActualWidth / 2, ActualHeight / 2));
-            d.PushTransform(new RotateTransform(12));
-            d.PushTransform(new ScaleTransform(1, .906));
+            d.PushTransform(new RotateTransform(Roll));
+            d.PushTransform(new ScaleTransform(1, Cos(Tilt)));
             d.DrawEllipse(glow, null, new Point(), r * 1.32, r * 1.32);
             for (int i = 0; i < 128; i++)
             {

@@ -277,6 +277,8 @@ public partial class Aura : Window
         else
         {
             w.SetupTray();
+            if(args.Contains("--karaoke"))
+                w.Loaded += (_,_) => { w.OpenPlayer(null,null); if(!w.singing)w.ToggleKaraoke(null,null); };
             ThreadPool.RegisterWaitForSingleObject(signal, (_, _) => w.Dispatcher.BeginInvoke(w.Reveal), null, -1, false);
         }
         app.MainWindow = w;

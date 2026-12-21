@@ -7,7 +7,7 @@ Windows 11 x64 · 简体中文 / English / Bahasa Indonesia · 免费开源 / Fr
 
 <img src="Icons/xm5-0.png" width="130" alt="Headphones"> <img src="Icons/pro-0.png" width="130" alt="In-ear"> <img src="Icons/wf5-0.png" width="130" alt="Buds"> <img src="Icons/hooks-4.png" width="130" alt="Ear hooks"> <img src="Icons/d32-0.png" width="130" alt="Speaker">
 
-## Driver manager · 0.8.1
+## Driver manager · 0.8.2
 
 - 「已安装」列出当前耳机可用的 Windows 与 Alternative A2DP 驱动。点击「应用」并确认 Windows 管理员提示后切换。播放会短暂中断，切换后可能需要重连。
 - 「在线获取」提供第三方官网和 GitHub 链接。仅两款可选辅助程序使用 WinGet 安装。StereoKeeper 可在通话后恢复立体声，AudioPlaybackConnector 可让电脑接收手机音频。两者均不提供 LDAC。测试签名驱动仅供查看。
