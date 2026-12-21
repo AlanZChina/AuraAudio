@@ -30,6 +30,9 @@ public partial class Aura : Window
     [STAThread]
     public static void Main(string[] args)
     {
+        if(args.Length==3 && args[0]=="--radio-change"){
+            Environment.ExitCode=RadioSwitch.Apply(args[1],args[2]);return;
+        }
         if(args.Length==3 && args[0]=="--apply-audio"){
             Environment.ExitCode=DriverBinding.Apply(args[1],args[2]);return;
         }
@@ -106,6 +109,14 @@ public partial class Aura : Window
                 if (args.Contains("--panel")) w.ToggleTheme(null, null);
                 if (args.Contains("--menu")) w.OpenLanguages(w.LanguageButton, null);
                 if (args.Contains("--radio")) w.RadioDetails(null, null);
+                if(args.Contains("--pair-demo")){
+                    await System.Threading.Tasks.Task.Delay(600);
+                    var sample=new Hardware.Adapter(@"USB\VID_DEMO&PID_0001\TEST","Bluetooth","USB Bluetooth · Demo","","","—","",false,22,true);
+                    var list=w.adapters.Append(sample).ToArray();
+                    w.arrivals.Add(sample.id);w.RenderAdapters(list);
+                    ((Button)w.AdapterList.Children[list.Length-1]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    if(w.selectedRadio!=sample.id || !w.RadioApply.IsVisible)throw new Exception("Radio selection");
+                }
                 if (args.Contains("--player"))
                 {
                     if (args.Contains("--testfull"))
@@ -121,11 +132,36 @@ public partial class Aura : Window
                     if(args.Contains("--sing")){
                         w.mediaClock.Stop();
                         w.ResetLyrics();w.manual=true;
-                        w.lyrics.AddRange(ParseLrc(new[]{"[00:00.00]城市的灯慢慢亮起","[00:03.00]跟着节拍，唱出你的声音","[00:07.00]让每个音符落在星光里"}));
+                        w.lyrics.AddRange(ParseLrc(new[]{"[00:00.00]城市的灯慢慢亮起","[00:03.00]跟着节拍，唱出你的声音","[00:07.00]让每个音符落在星光里","[00:11.00]夜色里传来熟悉的旋律"}));
                         w.playing=false;w.seconds=5;
                         w.KButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                         w.ShowLyrics(5);
-                        if(w.SingTime.Width!=100 || w.SingLine.Text!=w.lyrics[1].text || w.SingNext.Text!=w.lyrics[2].text)throw new Exception("Karaoke timing");
+                        if(args.Contains("--palettes")){
+                            for(int pi=0;pi<4;pi++){
+                                await System.Threading.Tasks.Task.Delay(450);
+                                var image=new RenderTargetBitmap(1050,718,96,96,PixelFormats.Pbgra32);
+                                image.Render(w.Shell);
+                                var enc=new PngBitmapEncoder();enc.Frames.Add(BitmapFrame.Create(image));
+                                using var file=File.Create($"palette{w.palette}.png");enc.Save(file);
+                                w.PaletteButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                            }
+                        }
+                        if(w.SingPrev.Text!=w.lyrics[0].text || w.SingAfter.Text!=w.lyrics[3].text || w.SingLine.Text!=w.lyrics[1].text || w.SingNext.Text!=w.lyrics[2].text)throw new Exception("Karaoke timing");
+                    }
+                    if(args.Contains("--deck-test")){
+                        w.playing=true;w.clockStamp=Environment.TickCount64;w.seconds=5;
+                        if(args.Contains("--wide"))w.Full(null,null);
+                        for(int f=0;f<14;f++){
+                            await System.Threading.Tasks.Task.Delay(185);
+                            var image=new RenderTargetBitmap((int)w.Shell.ActualWidth,(int)w.Shell.ActualHeight,96,96,PixelFormats.Pbgra32);
+                            image.Render(w.Shell);
+                            var enc=new PngBitmapEncoder();enc.Frames.Add(BitmapFrame.Create(image));
+                            using var file=File.Create($"deck{f:D2}.png");enc.Save(file);
+                        }
+                        w.Cycle(null,null);
+                        if(w.Deck.IsVisible || !w.Scene.IsVisible)throw new Exception("Stage change");
+                        for(int i=0;i<5;i++)w.Cycle(null,null);
+                        if(!w.Deck.IsVisible)throw new Exception("Vinyl cycle");
                     }
                     if(args.Contains("--measure")){
                         w.Full(null,null);
@@ -253,7 +289,7 @@ public partial class Aura : Window
         InitializeComponent(); InitMeter(); InitLanguage(); InitTheme(); InitPlayer(); Loaded+=(_,_)=>LoadRadio();
         Start.IsChecked = Registry.GetValue(@"HKEY_CURRENT_USER\" + Run, "AuraAudio", null) != null;
         Refresh(null, null);
-        timer.Tick += (_, _) => { if (busy || Player.IsVisible || DriverPanel.IsVisible) return; LoadRadio(false); var now = Radio.Scan(); if (now.Count != radio.Count || now.Any(x => !radio.TryGetValue(x.Key, out var v) || v != x.Value)) Refresh(null, null); else { UpdateStatus(); BindMeter(); } };
+        timer.Tick += (_, _) => { if (busy || switchingRadio || Player.IsVisible || DriverPanel.IsVisible) return; LoadRadio(false); var now = Radio.Scan(); if (now.Count != radio.Count || now.Any(x => !radio.TryGetValue(x.Key, out var v) || v != x.Value)) Refresh(null, null); else { UpdateStatus(); BindMeter(); } };
         IsVisibleChanged += (_, _) => timer.IsEnabled = IsVisible;
         Closing += (_, e) => { if (!quit && tray != null) { e.Cancel=true; Minimize(null,null); } };
     }

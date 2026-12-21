@@ -36,7 +36,7 @@
 <TextBlock Text="Easy Sound   ·   by EZTECH" FontWeight="SemiBold" FontSize="11" Foreground="{DynamicResource ZA6A6AE}" Margin="12,3,0,28"/><TextBlock Text="{DynamicResource 音频设备}" Style="{StaticResource small}" Margin="12,0,0,12"/><CheckBox Name="Only" Margin="12,0,12,17" Content="{DynamicResource 仅显示已连接}" Click="Refresh"/>
 </StackPanel>
 <StackPanel DockPanel.Dock="Bottom">
-<Button Click="RadioDetails" Margin="4,0,4,10" HorizontalContentAlignment="Stretch" Padding="13,12"><DockPanel><StackPanel><TextBlock Text="{DynamicResource 无线硬件}" Style="{StaticResource small}"/><TextBlock Name="MiniAdapter" FontWeight="SemiBold" Margin="0,4,0,0"/></StackPanel></DockPanel></Button>
+<Button Click="RadioDetails" Margin="4,0,4,10" HorizontalContentAlignment="Stretch" Padding="13,12"><DockPanel><StackPanel><TextBlock Text="{DynamicResource 蓝牙硬件}" Style="{StaticResource small}"/><TextBlock Name="MiniAdapter" FontWeight="SemiBold" Margin="0,4,0,0"/></StackPanel></DockPanel></Button>
 <Button Content="{DynamicResource 添加蓝牙设备}" Click="Bluetooth" Background="Transparent" HorizontalContentAlignment="Left"/>
 <Button Content="{DynamicResource 声音设置}" Click="Sound" Background="Transparent" HorizontalContentAlignment="Left"/>
 <Separator Margin="10,10,10,18" Opacity=".4"/>
@@ -102,9 +102,11 @@
 <Border Grid.ColumnSpan="2" Background="#99000000" Name="RadioInfo" Visibility="Collapsed">
 <Border Background="{DynamicResource Z222225}" CornerRadius="26" Width="510" Padding="30" VerticalAlignment="Center" HorizontalAlignment="Center">
 <StackPanel>
-<DockPanel><Button DockPanel.Dock="Right" Click="CloseRadio" Content="×" FontSize="19" Padding="11,3"/><TextBlock Text="{DynamicResource 无线硬件}" FontSize="23" FontWeight="SemiBold"/></DockPanel>
+<DockPanel><Button DockPanel.Dock="Right" Click="CloseRadio" Content="×" FontSize="19" Padding="11,3"/><TextBlock Text="{DynamicResource 蓝牙硬件}" FontSize="23" FontWeight="SemiBold"/></DockPanel>
 <TextBlock Name="AdapterVersion" FontSize="16" FontWeight="SemiBold" Margin="0,12,0,14"/>
-<ScrollViewer MaxHeight="340" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel Name="AdapterList"/></ScrollViewer>
+<ScrollViewer MaxHeight="266" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel Name="AdapterList"/></ScrollViewer>
+<Button x:Name="RadioApply" Visibility="Collapsed" Background="#FFDA41" Foreground="#171718" Click="ChangeRadio" Margin="0,4,0,6"/>
+<TextBlock x:Name="RadioStatus" Foreground="{DynamicResource ZFFD739}" TextWrapping="Wrap"/>
 <Border Background="{DynamicResource Z151517}" CornerRadius="17" Padding="15" Margin="0,8,0,12"><StackPanel>
 <TextBlock Name="SinkName" FontWeight="SemiBold" FontSize="18"/>
 <TextBlock Name="SinkFormats" Margin="0,7" TextWrapping="Wrap"/>
@@ -115,22 +117,36 @@
 <Border Name="Player" TextElement.Foreground="White" Visibility="Collapsed" Grid.ColumnSpan="2" Background="Black" Padding="30,24">
 <Grid>
 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+<Grid Name="Atmosphere" Visibility="Collapsed" Margin="-30,-24" Grid.RowSpan="4" IsHitTestVisible="False" ClipToBounds="True">
+<local:Starlight x:Name="Dust"/>
+</Grid>
 <DockPanel Name="PlayerHeader" Background="Transparent" MouseLeftButtonDown="Drag">
 <Button DockPanel.Dock="Left" Click="Back" Background="#2F3034" Foreground="White" Content="EZSOUND" FontWeight="SemiBold"/>
 <Button Click="Full" Name="FullBtn" Background="#2F3034" Foreground="White" DockPanel.Dock="Right" Content="{DynamicResource 全屏}"/>
 <Button DockPanel.Dock="Right" Name="KButton" Click="ToggleKaraoke" Margin="0,0,10,0" Background="#29292D" Foreground="White" ToolTip="K"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE720;" VerticalAlignment="Center" Margin="0,0,8,0"/><TextBlock Text="{DynamicResource K歌模式}"/></StackPanel></Button>
 <CheckBox Name="AutoLrc" DockPanel.Dock="Right" Foreground="White" MinWidth="118" VerticalAlignment="Center" Margin="6,0,14,0" Content="{DynamicResource 自动歌词}" ToolTip="{DynamicResource 开启后，仅在播放页向 LRCLIB 发送歌名和歌手。}" Click="ChangeAuto"/><Button DockPanel.Dock="Right" Click="Lrc" Background="#2F3034" Foreground="White" Margin="0,0,10,0" Content="{DynamicResource 导入歌词}"/>
-<Button Click="Cycle" HorizontalAlignment="Center" Background="#27251A"><StackPanel Orientation="Horizontal"><TextBlock Text="◈  " Foreground="#FFD537"/><TextBlock Name="ModeText" Foreground="#FFD537"/><TextBlock Margin="12,0,0,0" Text="{DynamicResource 切换动效}" Foreground="#C2BFAA"/></StackPanel></Button>
+<Button Name="PaletteButton" Click="ChangePalette" Visibility="Collapsed" DockPanel.Dock="Left" Padding="12,10" Margin="8,0,0,0" Background="#26252D" ToolTip="{DynamicResource 切换主题}"/>
+<Button Click="Cycle" HorizontalAlignment="Center" Background="#27251A"><StackPanel Orientation="Horizontal"><TextBlock Text="◈  " Foreground="#FFD537"/><TextBlock Name="ModeText" Foreground="#FFD537"/><TextBlock Name="EffectHint" Margin="12,0,0,0" Text="{DynamicResource 切换动效}" Foreground="#C2BFAA"/></StackPanel></Button>
 </DockPanel>
-<local:Visualizer Grid.Row="1" x:Name="Scene" Margin="0,12" ClipToBounds="True" Cursor="Hand"/>
-<Border Grid.Row="1" Name="SingPanel" Visibility="Collapsed" IsHitTestVisible="False">
-<Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#80050912"/><GradientStop Offset=".46" Color="#E5080912"/><GradientStop Offset="1" Color="#9504050A"/></LinearGradientBrush></Border.Background>
-<StackPanel VerticalAlignment="Center" Margin="38,0">
-<TextBlock Name="SingPrev" TextAlignment="Center" FontSize="23" Foreground="#919199" TextTrimming="CharacterEllipsis" Height="38"/>
-<TextBlock Name="SingLine" TextAlignment="Center" TextWrapping="Wrap" Foreground="#FFDA41" FontSize="42" FontWeight="SemiBold" Margin="0,18,0,19"/>
-<Border Width="200" Height="4" Background="#3E3E48" CornerRadius="2"><Border Name="SingTime" Background="#FFDA41" CornerRadius="2" Width="0" HorizontalAlignment="Left"/></Border>
-<TextBlock Name="SingNext" TextAlignment="Center" TextWrapping="Wrap" FontSize="27" Foreground="#E3E3EA" Margin="0,25,0,0" MaxHeight="96"/>
-</StackPanel></Border>
+<Grid Name="Concert" Grid.Row="1" Margin="0,12">
+<Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition x:Name="PortraitLyrics" Height="0"/></Grid.RowDefinitions>
+<Grid.ColumnDefinitions><ColumnDefinition Width="44*"/><ColumnDefinition Width="56*"/></Grid.ColumnDefinitions>
+<local:Visualizer Grid.ColumnSpan="2" x:Name="Scene" ClipToBounds="True" Cursor="Hand"/>
+<Viewbox Name="Deck" Visibility="Collapsed" Stretch="Uniform" Cursor="Hand" MouseLeftButtonUp="NextStage" HorizontalAlignment="Center">
+<local:Turntable x:Name="Record" Width="480" Height="480" Background="Transparent"/>
+</Viewbox>
+<Grid Name="SingPanel" MaxHeight="430" Grid.Column="1" Visibility="Collapsed" Margin="24,32,10,32" ClipToBounds="True" TextElement.FontFamily="Segoe UI Variable Display, Microsoft YaHei UI">
+<Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="2.12*"/><RowDefinition Height="2.12*"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+<Grid.RenderTransform><TranslateTransform x:Name="LineShift"/></Grid.RenderTransform>
+<TextBlock Name="SingPrev" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" FontSize="21" Foreground="#93939F" VerticalAlignment="Bottom" Margin="0,0,0,9"/>
+<Viewbox x:Name="CurrentBox" Grid.Row="1" StretchDirection="DownOnly" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="0,0,0,18">
+<TextBlock Name="SingLine" TextWrapping="Wrap" Foreground="#FFDA41" FontSize="40" FontWeight="SemiBold" Width="510" LineStackingStrategy="BlockLineHeight" LineHeight="51"/>
+</Viewbox>
+<Viewbox x:Name="UpcomingBox" Grid.Row="2" StretchDirection="DownOnly" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,18,0,0">
+<TextBlock Name="SingNext" TextWrapping="Wrap" Foreground="#F6F6FA" FontSize="36" FontWeight="SemiBold" Width="510" LineStackingStrategy="BlockLineHeight" LineHeight="48"/>
+</Viewbox>
+<TextBlock Grid.Row="3" Name="SingAfter" TextTrimming="CharacterEllipsis" FontSize="21" Foreground="#93939F" VerticalAlignment="Top" Margin="0,9,0,0"/>
+</Grid></Grid>
 <StackPanel Name="LyricStrip" Grid.Row="2" Margin="0,0,0,14"><TextBlock Name="Lyric" Foreground="#FFD834" FontSize="23" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap" MaxHeight="76" Margin="0,0,0,5"/><TextBlock Name="Following" FontSize="16" Foreground="#B4B4BF" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis"/></StackPanel>
 <Border Name="PlayerControls" Grid.Row="3" CornerRadius="23" Padding="24,16" Background="#19191B">
 <DockPanel>

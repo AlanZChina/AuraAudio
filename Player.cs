@@ -27,10 +27,11 @@ public partial class Aura
         var visibility = show ? Visibility.Visible : Visibility.Hidden;
         if (PlayerHeader.Visibility == visibility) return;
         PlayerHeader.Visibility = PlayerControls.Visibility = visibility;
-        Scene.Cursor = show ? Cursors.Hand : Cursors.None;
+        Deck.Cursor=Scene.Cursor = show ? Cursors.Hand : Cursors.None;
     }
     void InitPlayer()
     {
+        if(Microsoft.Win32.Registry.GetValue(@"HKEY_CURRENT_USER\"+Preferences,"KaraokeTheme",0) is int stored)palette=Math.Clamp(stored,0,themes.Length-1);
         AutoLrc.IsChecked = (int?)Microsoft.Win32.Registry.GetValue(@"HKEY_CURRENT_USER\"+Preferences,"AutoLyrics",1)!=0;
         StateChanged += (_,_) => {
             if(WindowState==WindowState.Minimized){ StopBands(); CancelLookup(); mediaClock.Stop(); ticker.Stop(); timer.Stop(); }
@@ -51,7 +52,7 @@ public partial class Aura
             {
                 if (DriverPanel.IsVisible) CloseDrivers(null,null);
                 else if (SoundPanel.IsVisible) EndSound(null,null);
-                else if (RadioInfo.IsVisible) RadioInfo.Visibility = Visibility.Collapsed;
+                else if (RadioInfo.IsVisible && !switchingRadio) RadioInfo.Visibility = Visibility.Collapsed;
                 else if (LangPopup.IsVisible) LangPopup.Visibility = Visibility.Collapsed;
                 else if (Editor.IsVisible) EndEdit(CancelEdit, null);
                 else if (fullscreen) Full(null, null);
@@ -155,19 +156,52 @@ public partial class Aura
         long now = Environment.TickCount64; if (fullscreen && now - activity > 2800) Controls(false);
         if (bands != null && !bands.failed) bands.Read(Scene.Data);
         else for (int i = 0; i < 64; i++) Scene.Data[i] = peaks[i % 48];
-        if (SystemParameters.ClientAreaAnimation) Scene.Advance(Math.Min(.09, (now - frameTime) / 1000d));
+        if(SystemParameters.ClientAreaAnimation){
+            double dt=Math.Clamp((now-frameTime)/1000d,0,.09);
+            if(singing)Dust.Move(dt);
+            if(singing && vinyl)Record.Step(dt,playing,Scene.Data);
+            else Scene.Advance(dt);
+        }
         frameTime = now;
         ShowLyrics(seconds + (playing ? (now-clockStamp)/1000d*playRate : 0));
     }
     double playRate=1;
-    bool singing;
+    bool singing,vinyl=true;
+    int shownLine=int.MinValue;
+    void NextStage(object sender,MouseButtonEventArgs e)=>Cycle(null,null);
+    void LayoutStage(){
+        bool deck=singing && vinyl;
+        Deck.Visibility=deck?Visibility.Visible:Visibility.Collapsed;
+        Scene.Visibility=deck?Visibility.Collapsed:Visibility.Visible;
+        bool tall=singing && Shell.Height>Shell.Width;
+        PortraitLyrics.Height=tall?new GridLength(.84,GridUnitType.Star):new GridLength(0);
+        System.Windows.Controls.Grid.SetColumnSpan(Scene,singing&&!tall?1:2);
+        System.Windows.Controls.Grid.SetColumnSpan(Deck,tall?2:1);
+        System.Windows.Controls.Grid.SetColumnSpan(SingPanel,tall?2:1);
+        System.Windows.Controls.Grid.SetColumn(SingPanel,tall?0:1);
+        System.Windows.Controls.Grid.SetRow(SingPanel,tall?1:0);
+        SingPanel.MaxHeight=tall?560:430;
+        SingPanel.Margin=tall?new Thickness(46,0,46,30):new Thickness(24,24,10,24);
+        SingPrev.TextAlignment=SingNext.TextAlignment=SingLine.TextAlignment=SingAfter.TextAlignment=tall?TextAlignment.Center:TextAlignment.Left;
+        CurrentBox.HorizontalAlignment=UpcomingBox.HorizontalAlignment=tall?HorizontalAlignment.Center:HorizontalAlignment.Left;
+        SingLine.Width=SingNext.Width=tall?880:510;
+        SingLine.FontSize=tall?56:40;
+        SingLine.LineHeight=tall?72:51;
+        SingNext.FontSize=tall?49:36;
+        SingNext.LineHeight=tall?65:48;
+        SingPrev.FontSize=SingAfter.FontSize=tall?30:21;
+        ModeText.Text=deck?T("黑胶唱片"):T(new[]{"频谱","流光","气泡","光环","钢琴"}[Scene.Mode]);
+        Scene.InvalidateVisual();
+    }
     void ToggleKaraoke(object sender,RoutedEventArgs args)
     {
-        singing=!singing;
-        SingPanel.Visibility=singing?Visibility.Visible:Visibility.Collapsed;
+        singing=!singing;shownLine=int.MinValue;LayoutStage();
+        EffectHint.Visibility=singing?Visibility.Collapsed:Visibility.Visible;
+        Atmosphere.Visibility=PaletteButton.Visibility=SingPanel.Visibility=singing?Visibility.Visible:Visibility.Collapsed;
         LyricStrip.Visibility=singing?Visibility.Collapsed:Visibility.Visible;
         KButton.Background=singing?Brushes.Gold:new SolidColorBrush(Color.FromRgb(41,41,45));
         KButton.Foreground=singing?Brushes.Black:Brushes.White;
+        if(singing)DressStage();
         activity=Environment.TickCount64;
         Controls(true);
     }
@@ -177,26 +211,37 @@ public partial class Aura
             string msg=AutoLrc.IsChecked!=true?T("开启自动歌词或导入 LRC"):
                 lookupState.Length>0?lookupState:T("等待播放器提供歌曲信息");
             if(!singing){if(!manual && lookupState.Length>0)Lyric.Text=msg;return;}
-            SingPrev.Text=SingNext.Text="";SingLine.Text=msg;SingTime.Width=0;return;
+            SingPrev.Text=SingNext.Text=SingAfter.Text="";SingLine.Text=msg;shownLine=int.MinValue;return;
         }
         int n=lyrics.FindLastIndex(l=>l.time<=pos);
         string line=n>=0?lyrics[n].text:"",next=n+1<lyrics.Count?lyrics[n+1].text:"";
         if(!singing){Lyric.Text=line;Following.Text=next;return;}
-        SingPrev.Text=n>0?lyrics[n-1].text:"";
-        SingNext.Text=next;
-        string active=line.Length==0?"♪  "+T("间奏"):line;
-        if(active!=SingLine.Text){
-            SingLine.Text=active;
-            SingLine.FontSize=active.Length>76?26:active.Length>42?34:42;
-            if(SystemParameters.ClientAreaAnimation)SingLine.BeginAnimation(OpacityProperty,new System.Windows.Media.Animation.DoubleAnimation(.55,1,TimeSpan.FromMilliseconds(160)));
+        if(shownLine==n)return;
+        string Nearby(int index,int direction){
+            while(index>=0 && index<lyrics.Count){
+                if(!string.IsNullOrWhiteSpace(lyrics[index].text))return lyrics[index].text;
+                index+=direction;
+            }
+            return "";
         }
-        double start=n<0?0:lyrics[n].time;
-        SingTime.Width=n+1<lyrics.Count ? 200*Math.Clamp((pos-start)/Math.Max(.01,lyrics[n+1].time-start),0,1):0;
+        int upcoming=n+1;
+        while(upcoming<lyrics.Count && string.IsNullOrWhiteSpace(lyrics[upcoming].text))upcoming++;
+        SingPrev.Text=Nearby(n-1,-1);
+        SingLine.Text=string.IsNullOrWhiteSpace(line)?"♪  "+T("间奏"):line;
+        SingNext.Text=Nearby(upcoming,1);
+        SingAfter.Text=Nearby(upcoming+1,1);
+        if(SystemParameters.ClientAreaAnimation && shownLine!=int.MinValue && n==shownLine+1){
+            var rise=new System.Windows.Media.Animation.DoubleAnimation(24,0,TimeSpan.FromMilliseconds(270)){
+                EasingFunction=new System.Windows.Media.Animation.CubicEase{EasingMode=System.Windows.Media.Animation.EasingMode.EaseOut}};
+            LineShift.BeginAnimation(TranslateTransform.YProperty,rise);
+            SingLine.BeginAnimation(OpacityProperty,new System.Windows.Media.Animation.DoubleAnimation(.66,1,TimeSpan.FromMilliseconds(200)));
+        }
+        shownLine=n;
     }
     void OpenPlayer(object sender, RoutedEventArgs e)
     {
         if (busy) return; activity=Environment.TickCount64; Player.Visibility = Visibility.Visible; MainPane.Visibility = Side.Visibility = Visibility.Hidden;
-        ticker.Interval=TimeSpan.FromMilliseconds(16); StartBands(); ReadSong(); ModeText.Text = T(new[] { "频谱", "流光", "气泡", "光环", "钢琴" }[Scene.Mode]);
+        ticker.Interval=TimeSpan.FromMilliseconds(16); StartBands(); ReadSong(); LayoutStage(); if(singing)DressStage();
     }
     void Back(object sender, RoutedEventArgs e)
     {
@@ -204,9 +249,10 @@ public partial class Aura
     }
     void Cycle(object sender, RoutedEventArgs e)
     {
-        Scene.Mode = (Scene.Mode + 1) % 5;
-        ModeText.Text = T(new[] { "频谱", "流光", "气泡", "光环", "钢琴" }[Scene.Mode]);
-        Scene.InvalidateVisual();
+        if(singing && vinyl){vinyl=false;Scene.Mode=0;}
+        else if(singing && Scene.Mode==4)vinyl=true;
+        else Scene.Mode=(Scene.Mode+1)%5;
+        LayoutStage();
         if (SystemParameters.ClientAreaAnimation) Scene.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(.24, 1, TimeSpan.FromMilliseconds(280)));
     }
     void Full(object sender, RoutedEventArgs e)
@@ -227,5 +273,6 @@ public partial class Aura
             Controls(true); Shell.Width = 1050; Shell.Height = 718; Left = prior.Left; Top = prior.Top; Width = prior.Width; Height = prior.Height; Background = Brushes.Transparent;
             Shell.Clip = new RectangleGeometry(new Rect(0, 0, 1050, 718), 24, 24); FullBtn.SetResourceReference(System.Windows.Controls.ContentControl.ContentProperty, "全屏"); fullscreen = false;
         }
+        LayoutStage();
     }
 }

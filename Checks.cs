@@ -6,6 +6,7 @@ internal static class Checks
 {
     public static void Run()
     {
+        RadioSwitch.Check();
         if(AudioBackend.Resolve("BthA2dp")!=Backend.Windows || AudioBackend.Resolve("AltA2DP")!=Backend.Alternative ||
             AudioBackend.Resolve("EzA2dp")!=Backend.Unknown || AudioBackend.Resolve(null)!=Backend.Unknown ||
             AudioBackend.Writable(Backend.Windows,2) || AudioBackend.Writable(Backend.Alternative,2) ||

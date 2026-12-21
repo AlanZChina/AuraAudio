@@ -7,12 +7,12 @@ Windows 11 x64 · 简体中文 / English / Bahasa Indonesia · 免费开源 / Fr
 
 <img src="Icons/xm5-0.png" width="130" alt="Headphones"> <img src="Icons/pro-0.png" width="130" alt="In-ear"> <img src="Icons/wf5-0.png" width="130" alt="Buds"> <img src="Icons/hooks-4.png" width="130" alt="Ear hooks"> <img src="Icons/d32-0.png" width="130" alt="Speaker">
 
-## Driver manager · 0.8
+## Driver manager · 0.8.1
 
 - 「已安装」列出当前耳机可用的 Windows 与 Alternative A2DP 驱动。点击「应用」并确认 Windows 管理员提示后切换。播放会短暂中断，切换后可能需要重连。
 - 「在线获取」提供第三方官网和 GitHub 链接。仅两款可选辅助程序使用 WinGet 安装。StereoKeeper 可在通话后恢复立体声，AudioPlaybackConnector 可让电脑接收手机音频。两者均不提供 LDAC。测试签名驱动仅供查看。
-- 「无线硬件」列出系统当前识别到的蓝牙控制器、Wi-Fi 网卡及部分异常 USB 设备。内置控制器也可能使用 USB 总线。
-- 点击正在播放，按 K 或点「K歌模式」查看逐行同步歌词。LRCLIB 结果按清理后的歌名、歌手匹配，已知时长允许相差 3 秒。也可导入本地 LRC。此功能不消除人声或录音。
+- 「蓝牙硬件」只列出当前蓝牙控制器。选择另一只兼容的 BTHUSB 适配器后可申请管理员权限切换。原适配器将保持禁用，拔掉新适配器前请切回原适配器。切换会断开蓝牙键鼠和耳机，须准备非蓝牙输入设备。失败时程序尝试恢复，双硬件实测待完成。
+- 点击正在播放，按 K 或点「K歌模式」查看逐行同步歌词。点左上角主题名在琥珀、星海、晚樱和极光之间切换。点击唱片切换动效。LRCLIB 结果按清理后的歌名、歌手匹配，已知时长允许相差 3 秒。也可导入本地 LRC。此功能不消除人声或录音。
 
 
 - Windows 自带 A2DP 自动协商编码。可查看默认输出、检测信号和向选中的耳机发送半秒轻声测试音。应用无法从系统确认实际编码时显示横线。不会更改默认输出。
@@ -24,13 +24,13 @@ Windows selects codecs automatically with its inbox driver. Test audio sends a s
 
 ## Windows Bluetooth audio
 
-EZSOUND is a free Windows audio control app, not a driver or codec license. Open Wireless hardware to see the controller version, driver version and codec information when available. A Bluetooth version alone does not determine codec support. Click Now Playing to control the Windows media session and load a local timed LRC file. Effects use short in-memory WASAPI output samples. Audio stays in memory. Auto lyrics is on by default in the music view. It sends the track title and artist to [LRCLIB](https://lrclib.net/docs). Turn it off in the player for local LRC only. Sound settings adjusts device volume. The five-band EQ applies to local file previews on the default output and can export Equalizer APO settings. Use F11 or Esc to switch full screen. A player must publish metadata and commands to Windows.
+EZSOUND is a free Windows audio control app, not a driver or codec license. Open Bluetooth hardware to see the controller version, driver version and codec information when available. A Bluetooth version alone does not determine codec support. Click Now Playing to control the Windows media session and load a local timed LRC file. Effects use short in-memory WASAPI output samples. Audio stays in memory. Auto lyrics is on by default in the music view. It sends the track title and artist to [LRCLIB](https://lrclib.net/docs). Turn it off in the player for local LRC only. Sound settings adjusts device volume. The five-band EQ applies to local file previews on the default output and can export Equalizer APO settings. Use F11 or Esc to switch full screen. A player must publish metadata and commands to Windows.
 
 ## Quick start
 
 Install the MSI or run the portable EXE. The installer replaces Aura Audio 0.2, EC Sound 0.3 or EZSOUND 0.4. Quit any portable copy separately. The app follows your system language by default. Use the globe menu to switch languages. Select a paired classic Bluetooth audio device, click its picture and choose a design and finish. Reconnecting temporarily interrupts audio. EZSOUND does not switch the Windows default output.
 
-Use Installed to switch the selected headset between compatible installed drivers. Switching requires Windows approval and can interrupt playback. Get online links to third-party projects and offers two optional WinGet utilities. In the player press K to show timed lyrics. The app is free. Codec controls require a separate [Alternative A2DP Driver](https://www.bluetoothgoodies.com/a2dp/) installation and appropriate license. Only version 1.9.0.1 is enabled for writes. This preview is unsigned. To quit, right-click its tray icon. Startup at sign-in can be disabled in the sidebar.
+Bluetooth hardware can switch compatible BTHUSB adapters with administrator approval. Bluetooth input and audio will disconnect. Keep a non-Bluetooth input available. Switch back before unplugging the new adapter. Dual-adapter hardware verification is pending. Use Installed to switch the selected headset between compatible installed drivers. Switching requires Windows approval and can interrupt playback. Get online links to third-party projects and offers two optional WinGet utilities. In the player press K to show timed lyrics. The app is free. Codec controls require a separate [Alternative A2DP Driver](https://www.bluetoothgoodies.com/a2dp/) installation and appropriate license. Only version 1.9.0.1 is enabled for writes. This preview is unsigned. To quit, right-click its tray icon. Startup at sign-in can be disabled in the sidebar.
 
 ## 使用
 

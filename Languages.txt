@@ -169,7 +169,6 @@ K歌模式|Karaoke|Karaoke
 开启自动歌词或导入 LRC|Enable Auto lyrics or load LRC|Aktifkan lirik otomatis atau muat LRC
 等待播放器提供歌曲信息|Waiting for track information|Menunggu informasi lagu
 间奏|Instrumental|Interlude
-无线硬件|Wireless hardware|Perangkat nirkabel
 已启动|Started|Aktif
 未启动|Not started|Tidak aktif
 新设备|New|Baru
@@ -190,3 +189,17 @@ K歌模式|Karaoke|Karaoke
 需要重启才能生效。|Restart required to finish.|Mulai ulang untuk menyelesaikan.
 未确认切换，请刷新或使用驱动设置。|Switch unconfirmed. Refresh or open driver settings.|Perubahan belum dikonfirmasi. Segarkan atau buka pengaturan driver.
 安装未完成，请查看 GitHub。|Install incomplete. See GitHub.|Pemasangan belum selesai. Lihat GitHub.
+黑胶唱片|Vinyl|Vinil
+已禁用|Disabled|Dinonaktifkan
+切换到此适配器|Switch to this adapter|Gunakan adaptor ini
+启用此适配器|Enable this adapter|Aktifkan adaptor ini
+蓝牙耳机、键盘和鼠标会断开。请准备触控板或有线输入设备，可能需要重新配对。拔下新适配器前请先切回。继续吗？|Bluetooth headphones, keyboards and mice will disconnect. Have a touchpad or wired input ready. Pairing may be required again. Switch back before unplugging. Continue?|Headset, keyboard dan mouse Bluetooth akan terputus. Siapkan touchpad atau perangkat berkabel. Mungkin perlu memasangkan ulang. Beralih kembali sebelum mencabut adaptor. Lanjutkan?
+适配器已启用，请重新连接蓝牙设备。|Adapter active. Reconnect Bluetooth devices.|Adaptor aktif. Sambungkan kembali perangkat Bluetooth.
+切换失败，已恢复原适配器。|Switch failed. Original adapter restored.|Gagal beralih. Adaptor awal dipulihkan.
+恢复未确认，请选中原适配器并重新启用。|Recovery unconfirmed. Select and enable the original adapter.|Pemulihan belum terkonfirmasi. Pilih dan aktifkan adaptor awal.
+未切换，请检查适配器状态。|No change confirmed. Check adapter status.|Periksa status adaptor.
+琥珀|Amber|Ambar
+星海|Starlight|Bintang
+晚樱|Blossom|Sakura
+极光|Aurora|Aurora
+切换主题|Change theme|Ganti tema
